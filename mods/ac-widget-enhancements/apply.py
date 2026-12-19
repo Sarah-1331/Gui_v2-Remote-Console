@@ -11,7 +11,6 @@ import sys
 from pathlib import Path
 
 UPSTREAM_COMMIT = "cd8d73475f503699e6e86f6da2fc25181fa282b5"
-VEBUS_UID = "dbus/com.victronenergy.vebus.ttyS4"
 
 
 def brace_end(source: str, opening: int) -> int:
@@ -114,15 +113,15 @@ def make_live_values(path_kind: str) -> str:
 
 \t\tVeQuickItem {{
 \t\t\tid: acVoltage
-\t\t\tuid: "{VEBUS_UID}/Ac/{ac_path}/L1/V"
+\t\t\tuid: Services.system.veBus.serviceUid ? Services.system.veBus.serviceUid + "/Ac/{ac_path}/L1/V" : ""
 \t\t}}
 \t\tVeQuickItem {{
 \t\t\tid: acCurrent
-\t\t\tuid: "{VEBUS_UID}/Ac/{ac_path}/L1/I"
+\t\t\tuid: Services.system.veBus.serviceUid ? Services.system.veBus.serviceUid + "/Ac/{ac_path}/L1/I" : ""
 \t\t}}
 \t\tVeQuickItem {{
 \t\t\tid: acFrequency
-\t\t\tuid: "{VEBUS_UID}/Ac/{ac_path}/L1/F"
+\t\t\tuid: Services.system.veBus.serviceUid ? Services.system.veBus.serviceUid + "/Ac/{ac_path}/L1/F" : ""
 \t\t}}'''
 
 
@@ -237,7 +236,7 @@ def main() -> int:
         patch_loads(loads_path, "check")
         if args.check_only:
             print(f"Upstream revision verified: {actual}")
-            print(f"Both widgets will use {VEBUS_UID}")
+            print("Both widgets will resolve the active VE.Bus service through Services.system.veBus.serviceUid")
             return 0
         patch_input(input_path, "apply")
         patch_loads(loads_path, "apply")
@@ -246,8 +245,8 @@ def main() -> int:
         return 2
 
     print(f"Upstream revision verified: {actual}")
-    print(f"AC Input: {VEBUS_UID}/Ac/ActiveIn/L1")
-    print(f"AC Loads: {VEBUS_UID}/Ac/Out/L1")
+    print("AC Input: dynamically resolved VE.Bus service /Ac/ActiveIn/L1")
+    print("AC Loads: dynamically resolved VE.Bus service /Ac/Out/L1")
     return 0
 
 
