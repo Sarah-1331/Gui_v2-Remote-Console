@@ -203,6 +203,38 @@ def atomic_write(path: Path, data: str) -> None:
     os.replace(temp, path)
 
 
+
+def patch_statusbar(path: Path, mode: str) -> None:
+    data = path.read_text(encoding="utf-8")
+    _, _, closing, _ = locate(
+        data,
+        r"\\bRow\\s*\\{",
+        lambda body: re.search(r"\\bid\\s*:\\s*connectivityRow\\b", body),
+        [
+            (r"\\bid\\s*:\\s*wifiButton\\b", "Wi-Fi status button"),
+            (r"\\bid\\s*:\\s*mobileButton\\b", "mobile status button"),
+        ],
+        "Remote Console status-bar connectivity row",
+    )
+    if "id: remoteConsolePocLabel" in data:
+        raise ValueError("Status-bar POC label already exists")
+    if mode == "check":
+        print("Remote Console status-bar structure recognised")
+        return
+    label = '''
+        Label {
+            id: remoteConsolePocLabel
+            text: "REMOTE CONSOLE POC"
+            font.pixelSize: Theme.font_size_caption
+            color: Theme.color_font_primary
+            anchors.verticalCenter: parent.verticalCenter
+        }
+'''
+    data = data[:closing] + label + data[closing:]
+    atomic_write(path, data)
+    print("Static REMOTE CONSOLE POC label added to the status bar")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", required=True, type=Path)
@@ -225,7 +257,8 @@ def main() -> int:
 
     input_path = source / "components/widgets/AcInputWidget.qml"
     loads_path = source / "components/widgets/AcLoadsWidget.qml"
-    for path in (input_path, loads_path):
+    statusbar_path = source / "components/StatusBar_Landscape.qml"
+    for path in (input_path, loads_path, statusbar_path):
         if not path.is_file():
             print(f"ERROR: missing upstream widget: {path}", file=sys.stderr)
             return 2
@@ -234,12 +267,14 @@ def main() -> int:
         # Validate both files before changing either one.
         patch_input(input_path, "check")
         patch_loads(loads_path, "check")
+        patch_statusbar(statusbar_path, "check")
         if args.check_only:
             print(f"Upstream revision verified: {actual}")
             print("Both widgets will resolve the active VE.Bus service through Services.system.veBus.serviceUid")
             return 0
         patch_input(input_path, "apply")
         patch_loads(loads_path, "apply")
+        patch_statusbar(statusbar_path, "apply")
     except (OSError, ValueError) as exc:
         print(f"ERROR: AC widget patch failed: {exc}", file=sys.stderr)
         return 2
