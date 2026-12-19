@@ -1,0 +1,74 @@
+name: Remote Console WASM build # AC widget ttyS4 test
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'mods/ac-widget-enhancements/**'
+      - '.github/workflows/build-wasm.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout companion repository
+        uses: actions/checkout@v4
+
+      - name: Checkout Venus OS v3.85-era Victron GUI-v2 source
+        uses: actions/checkout@v4
+        with:
+          repository: victronenergy/gui-v2
+          ref: cd8d73475f503699e6e86f6da2fc25181fa282b5
+          path: upstream/gui-v2
+          submodules: recursive
+
+      - name: Install upstream WebAssembly build requirements
+        working-directory: upstream/gui-v2
+        run: bash scripts/build-wasm-install-requirements.sh
+
+      - name: Validate AC widget patch compatibility
+        run: |
+          python3 mods/ac-widget-enhancements/apply.py \
+            --source upstream/gui-v2 \
+            --expected-commit cd8d73475f503699e6e86f6da2fc25181fa282b5 \
+            --check-only
+
+      - name: Apply Remote Console AC widget enhancements
+        run: |
+          python3 mods/ac-widget-enhancements/apply.py \
+            --source upstream/gui-v2 \
+            --expected-commit cd8d73475f503699e6e86f6da2fc25181fa282b5
+
+      - name: Build Remote Console WebAssembly package
+        working-directory: upstream/gui-v2
+        run: bash scripts/build-wasm.sh
+
+      - name: Validate complete web package
+        run: |
+          set -euo pipefail
+          package="upstream/gui-v2/build-wasm_files_to_copy/wasm"
+          test -s "$package/index.html"
+          test -s "$package/venus-gui-v2.js"
+          test -s "$package/qtloader.js"
+          test -s "$package/venus-gui-v2.wasm.gz"
+          test -s "$package/venus-gui-v2.wasm.size"
+          test -s "$package/venus-gui-v2.wasm.sha256"
+          test -d "$package/icons"
+          checksum_dir="$(mktemp -d)"
+          trap 'rm -rf "$checksum_dir"' EXIT
+          gzip -t "$package/venus-gui-v2.wasm.gz"
+          gzip -dc "$package/venus-gui-v2.wasm.gz" > "$checksum_dir/venus-gui-v2.wasm"
+          cp "$package/venus-gui-v2.wasm.sha256" "$checksum_dir/"
+          (cd "$checksum_dir" && sha256sum -c venus-gui-v2.wasm.sha256)
+          echo "Complete AC-enhanced Remote Console package validated."
+
+      - name: Upload Remote Console package
+        uses: actions/upload-artifact@v4
+        with:
+          name: remote-console-gui-v2-ac-widgets-ttyS4-v385
+          path: upstream/gui-v2/build-wasm_files_to_copy/wasm/
+          if-no-files-found: error
+          retention-days: 14
