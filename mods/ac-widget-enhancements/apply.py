@@ -256,15 +256,15 @@ def patch_statusbar(path: Path, mode: str) -> None:
 \t\tVeQuickItem { id: waterRemaining; uid: "dbus/com.victronenergy.tank.mopeka_df4fd70d0f62/Remaining" }
 \t\tVeQuickItem { id: themeMode; uid: "dbus/com.victronenergy.settings/Settings/Gui/ColorScheme" }
 \t\tRow { spacing: 4
-\t\t\tImage { width: 20; height: 20; fillMode: Image.PreserveAspectFit; source: themeMode.value === 1 ? "__HOME_B__" : "__HOME__" }
+\t\t\tImage { width: 20; height: 20; fillMode: Image.PreserveAspectFit; source: themeMode.value === 1 ? "__HOMEB__" : "__HOME__" }
 \t\t\tLabel { text: internalTemp.valid ? internalTemp.value.toFixed(1) + "°C" : "--.-°C"; font.bold: true; font.pixelSize: 18 }
 \t\t}
 \t\tRow { spacing: 4
-\t\t\tImage { width: 20; height: 20; fillMode: Image.PreserveAspectFit; source: themeMode.value === 1 ? "__GLOBE_B__" : "__GLOBE__" }
+\t\t\tImage { width: 20; height: 20; fillMode: Image.PreserveAspectFit; source: themeMode.value === 1 ? "__GLOBEB__" : "__GLOBE__" }
 \t\t\tLabel { text: externalTemp.valid ? externalTemp.value.toFixed(1) + "°C" : "--.-°C"; font.bold: true; font.pixelSize: 18 }
 \t\t}
 \t\tRow { spacing: 4
-\t\t\tImage { width: 20; height: 20; fillMode: Image.PreserveAspectFit; source: themeMode.value === 1 ? "__SNOW_B__" : "__SNOW__" }
+\t\t\tImage { width: 20; height: 20; fillMode: Image.PreserveAspectFit; source: themeMode.value === 1 ? "__SNOWB__" : "__SNOW__" }
 \t\t\tLabel { text: fridgeTemp.valid ? fridgeTemp.value.toFixed(1) + "°C" : "--.-°C"; font.bold: true; font.pixelSize: 18 }
 \t\t}
 \t}
@@ -278,7 +278,7 @@ def patch_statusbar(path: Path, mode: str) -> None:
 \t\topacity: !breadcrumbs.visible ? 1 : 0
 \t\tBehavior on opacity { enabled: Global.animationEnabled
 \t\t\tOpacityAnimator { duration: Theme.animation_page_idleOpacity_duration } }
-\t\tImage { width: 20; height: 20; fillMode: Image.PreserveAspectFit; source: themeMode.value === 1 ? "__WATER_B__" : "__WATER__" }
+\t\tImage { width: 20; height: 20; fillMode: Image.PreserveAspectFit; source: themeMode.value === 1 ? "__WATERB__" : "__WATER__" }
 \t\tLabel { text: waterRemaining.valid ? (waterRemaining.value * 1000).toFixed(0) + "L" : ""; font.bold: true; font.pixelSize: 18 }
 \t}
 '''
