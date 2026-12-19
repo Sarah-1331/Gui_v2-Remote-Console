@@ -79,15 +79,15 @@ def make_live_values(path_kind: str) -> str:
     else:
         ac_path = "Out"
     overlay_geometry = (
-        "\\t\\t\\twidth: contentLayout.width\\n"
-        "\\t\\t\\theight: contentLayout.height\\n"
-        "\\t\\t\\tanchors.left: parent.left\\n"
-        "\\t\\t\\tanchors.top: parent.top\\n"
+        "\t\t\twidth: contentLayout.width\n"
+        "\t\t\theight: contentLayout.height\n"
+        "\t\t\tanchors.left: parent.left\n"
+        "\t\t\tanchors.top: parent.top\n"
         if path_kind == "input"
-        else "\\t\\t\\tanchors.fill: parent\\n"
+        else "\t\t\tanchors.fill: parent\n"
     )
-    return f'''\\t\\tItem {{
-\\t\\t\\tid: liveValuesArea
+    return f'''\t\tItem {{
+\t\t\tid: liveValuesArea
 
 {overlay_geometry}
 \t\t\tLabel {{
