@@ -181,8 +181,11 @@ def patch_loads(path: Path, mode: str) -> None:
     replacement = (
         indent + "contentItem: Item {\n"
         + indent + "\tid: contentRoot\n"
+        + indent + "\timplicitWidth: acWidgetContent.implicitWidth\n"
+        + indent + "\timplicitHeight: acWidgetContent.implicitHeight\n"
         + indent + "\tanchors.fill: parent\n\n"
         + indent + "\tAcWidgetContent {\n"
+        + indent + "\t\tid: acWidgetContent\n"
         + indent + "\t\tanchors.fill: parent" + shifted
         + indent + "\t}\n"
         + extras + "\n"
