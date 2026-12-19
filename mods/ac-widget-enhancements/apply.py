@@ -208,11 +208,11 @@ def patch_statusbar(path: Path, mode: str) -> None:
     data = path.read_text(encoding="utf-8")
     _, _, closing, _ = locate(
         data,
-        r"\\bRow\\s*\\{",
-        lambda body: re.search(r"\\bid\\s*:\\s*connectivityRow\\b", body),
+        r"\bRow\s*\{",
+        lambda body: re.search(r"\bid\s*:\s*connectivityRow\b", body),
         [
-            (r"\\bid\\s*:\\s*wifiButton\\b", "Wi-Fi status button"),
-            (r"\\bid\\s*:\\s*mobileButton\\b", "mobile status button"),
+            (r"\bid\s*:\s*wifiButton\b", "Wi-Fi status button"),
+            (r"\bid\s*:\s*mobileButton\b", "mobile status button"),
         ],
         "Remote Console status-bar connectivity row",
     )
