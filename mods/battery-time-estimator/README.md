@@ -1,19 +1,25 @@
 # Battery Time Estimator — Remote Console Port
 
-## Finding
+## Finding: no Battery widget patch appears necessary
 
-The current upstream `components/widgets/BatteryWidget.qml` already displays `Services.system.battery.timeToGo` when the value is positive. This means a custom Battery widget patch may not be needed.
+The current upstream GUI-v2 source already binds the active system battery's time-to-go to:
 
-The local Mod Manager v1.15 adds a fallback calculation in `dbus_systemcalc.py` and publishes the result as `/Dc/Battery/TimeToGo`, while preserving a native battery `/TimeToGo` value when available.
+```text
+<system service UID>/Dc/Battery/TimeToGo
+```
 
-## Next requirement
+This is defined in `data/common/ActiveSystemBattery.qml` as a `VeQuickItem`. The upstream Battery widget already renders `Services.system.battery.timeToGo` when it is positive.
 
-Trace the selected battery TTG value through the Venus OS system service and the Remote Console MQTT export into `Services.system.battery.timeToGo`.
+The local Mod Manager v1.15 publishes its fallback estimate at the same system path, `/Dc/Battery/TimeToGo`, while preserving the selected battery service's native `/TimeToGo` value when present.
 
-- If the existing MQTT path already contains the value, no Remote Console UI change should be made.
-- If the local systemcalc value exists but is absent from the remote model, identify the smallest supported data-export change.
-- Do not duplicate the Python calculation in QML/JavaScript unless there is a clear technical reason and the units/sign conventions are verified.
+## Consequence
+
+The local systemcalc enhancement should flow into the Remote Console through the existing system service data model; no custom Battery widget or plugin implementation should be needed.
+
+## Remaining validation
+
+Confirm on the target Venus OS release that the system MQTT feed exposes the modified system path to the Remote Console. This is a runtime validation step; it has not yet been tested on the user's device.
 
 ## Status
 
-**Conditional / data-path investigation.** No source changes made.
+**Strong source-level compatibility; runtime MQTT confirmation pending.** No GUI source changes made.
