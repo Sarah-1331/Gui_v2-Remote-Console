@@ -8,7 +8,7 @@ on:
       - '.github/workflows/build-wasm.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -65,10 +65,24 @@ jobs:
           (cd "$checksum_dir" && sha256sum -c venus-gui-v2.wasm.sha256)
           echo "Complete AC-enhanced Remote Console package validated."
 
-      - name: Upload Remote Console package
+      - name: Package Remote Console release
+        run: |
+          tar -czf remote-console-gui-v2-ac-widgets-ttyS4-v385.tar.gz \
+            -C upstream/gui-v2/build-wasm_files_to_copy/wasm .
+
+      - name: Upload Remote Console build artifact
         uses: actions/upload-artifact@v4
         with:
           name: remote-console-gui-v2-ac-widgets-ttyS4-v385
-          path: upstream/gui-v2/build-wasm_files_to_copy/wasm/
+          path: remote-console-gui-v2-ac-widgets-ttyS4-v385.tar.gz
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish installable Remote Console release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ac-widgets-${{ github.sha }}
+          name: GUI-v2 Remote Console AC widgets (${{ github.sha }})
+          files: remote-console-gui-v2-ac-widgets-ttyS4-v385.tar.gz
+          generate_release_notes: false
+          make_latest: true
