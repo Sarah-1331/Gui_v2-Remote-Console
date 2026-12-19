@@ -7,6 +7,10 @@ on:
       - 'mods/ac-widget-enhancements/**'
       - '.github/workflows/build-wasm.yml'
 
+concurrency:
+  group: remote-console-wasm
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
