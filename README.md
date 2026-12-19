@@ -8,17 +8,20 @@ This repository is deliberately independent of [Gui_v2-Mod-Manager](https://gith
 
 **Research and compatibility stage. No installer or deployable WASM package is released.**
 
-The initial technical review confirms that GUI-v2 Remote Console runs a WebAssembly build in the browser and receives device data over MQTT. Local QML edits alone do not change the browser interface.
+The Remote Console runs a WebAssembly build in the browser and receives device data over MQTT. Local QML edits alone do not change the browser interface.
 
-The official plugin mechanism now supports loading plugin data via MQTT for WASM clients, but its supported integration types remain limited. It is not a general-purpose mechanism for injecting content into existing built-in widgets or the status bar.
+The official plugin mechanism supports selected additional page integrations, but is not a general-purpose mechanism for injecting content into existing built-in widgets or the status bar.
 
-## Four enhancements being ported
+## Enhancements in the Remote Console build
 
-| Enhancement | Remote Console route under investigation |
+The Battery Time Estimator is deliberately **excluded** from this project. It changes systemcalc and publishes the system battery time-to-go value at the existing `/Dc/Battery/TimeToGo` path. The stock Remote Console already reads and displays that value, so no Remote Console code or WASM change is required.
+
+The three UI enhancements being investigated are:
+
+| Enhancement | Remote Console route |
 |---|---|
-| Battery Time Estimator | First verify whether selected battery `/Dc/Battery/TimeToGo` is already exported to the browser over MQTT. If so, likely a UI-only change; if not, identify the backend export requirement. |
 | Live Sensor Status Bar | Existing status-bar modification; likely requires a GUI-v2 source patch and WASM build. |
-| AC Widget Enhancements | Existing AC Input/AC Loads widget modifications; requires GUI-v2 source changes unless upstream adds a suitable extension point. |
+| AC Widget Enhancements | Existing AC Input/AC Loads widget modifications; requires GUI-v2 source changes. |
 | Smaller Solar Widget | Existing built-in Solar widget layout change; requires a GUI-v2 source change. |
 
 See [Compatibility Matrix](docs/COMPATIBILITY-MATRIX.md) and [Project Report](docs/PROJECT-REPORT.md).
