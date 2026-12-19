@@ -1,60 +1,52 @@
 # GUI-v2 Remote Console Companion
 
-A separate companion project for bringing selected Venus OS GUI-v2 modifications to the Victron Remote Console.
+A separate project for bringing selected Venus OS GUI-v2 enhancements to the Victron Remote Console.
 
-This repository is deliberately separate from [Gui_v2-Mod-Manager](https://github.com/Sarah-1331/Gui_v2-Mod-Manager). The existing local-screen mod manager and its installation flow must remain unchanged while this project is developed and tested.
-
-## Why this project exists
-
-GUI-v2 has two delivery paths:
-
-- **Local GX display:** QML files installed on the GX device.
-- **Remote Console:** a WebAssembly (WASM) build running in the browser, with device data exchanged over MQTT.
-
-Changing a local QML file does not, by itself, change the Remote Console interface. Each modification must be assessed for the correct remote implementation route.
-
-## Project principles
-
-1. Keep Remote Console changes independent of the existing local Mod Manager.
-2. Prefer the official GUI-v2 plugin mechanism where it supports the required feature.
-3. Use a custom WASM build only where plugins cannot provide the required integration.
-4. Detect and validate Venus OS / GUI-v2 compatibility before making changes.
-5. Back up every target before deployment and provide a verified rollback path.
-6. Never overwrite a working installation after a failed check or incomplete build.
-7. Log what was checked, changed, skipped, restored, and why.
-8. Do not claim a build or device test passed unless it has actually been run and verified.
-
-## Planned modifications
-
-| Modification | Existing local implementation | Remote Console investigation |
-|---|---|---|
-| Battery Time Estimator | dbus_systemcalc.py | Determine whether data can be exposed through a GUI plugin or needs a WASM/UI change. |
-| Live Sensor Status Bar | StatusBar_Landscape.qml and custom icons | Determine whether a suitable plugin surface exists; otherwise assess a WASM build. |
-| AC Widget Enhancements | AcInputWidget.qml and AcLoadsWidget.qml | Existing-widget changes may require a custom WASM build; investigate plugin capabilities first. |
-| Smaller Solar Widget | SolarYieldWidget.qml | Existing-widget layout change may require a custom WASM build. |
-
-These are investigation targets, not a claim that all four are already supported remotely.
-
-## Repository layout
-
-- docs/ — design notes, compatibility matrix, installation and test procedures.
-- mods/ — Remote Console-specific implementations and assets.
-- installer/ — independent installer, updater and uninstaller.
-- .github/ — CI workflows for reproducible builds and validation.
+This repository is deliberately independent of [Gui_v2-Mod-Manager](https://github.com/Sarah-1331/Gui_v2-Mod-Manager). The local-screen mod manager, its installer and overlay-fs integration remain untouched.
 
 ## Current status
 
-**Stage 0 — repository foundation.** Documentation and safe project boundaries are established. No installer in this repository currently changes a GX device, and no Remote Console files have been deployed.
+**Research and compatibility stage. No installer or deployable WASM package is released.**
 
-See [Project Report](docs/PROJECT-REPORT.md) and [Installation and Test Plan](docs/INSTALLATION.md).
+The initial technical review confirms that GUI-v2 Remote Console runs a WebAssembly build in the browser and receives device data over MQTT. Local QML edits alone do not change the browser interface.
+
+The official plugin mechanism now supports loading plugin data via MQTT for WASM clients, but its supported integration types remain limited. It is not a general-purpose mechanism for injecting content into existing built-in widgets or the status bar.
+
+## Four enhancements being ported
+
+| Enhancement | Remote Console route under investigation |
+|---|---|
+| Battery Time Estimator | First verify whether selected battery `/Dc/Battery/TimeToGo` is already exported to the browser over MQTT. If so, likely a UI-only change; if not, identify the backend export requirement. |
+| Live Sensor Status Bar | Existing status-bar modification; likely requires a GUI-v2 source patch and WASM build. |
+| AC Widget Enhancements | Existing AC Input/AC Loads widget modifications; requires GUI-v2 source changes unless upstream adds a suitable extension point. |
+| Smaller Solar Widget | Existing built-in Solar widget layout change; requires a GUI-v2 source change. |
+
+See [Compatibility Matrix](docs/COMPATIBILITY-MATRIX.md) and [Project Report](docs/PROJECT-REPORT.md).
+
+## Architecture and safety principles
+
+- Independent installer, updater, backup and rollback lifecycle.
+- No changes to the existing local Mod Manager or overlay-fs.
+- Build from a pinned upstream GUI-v2 commit and record provenance.
+- Preserve the complete upstream WASM deployment asset set; do not deploy only the `.wasm` binary.
+- Preflight compatibility, paths, tools, free space and services before any backup or write.
+- Stage and verify the complete package before activation.
+- Unknown Venus OS / GUI-v2 versions are rejected by default.
+- No deployment to a live Cerbo until the package and rollback path have been tested on the Raspberry Pi.
+
+## Repository layout
+
+- `docs/` — architecture, compatibility, installation and test plans.
+- `mods/` — per-enhancement implementation notes and assets.
+- `installer/` — independent deployment tooling (not yet implemented).
+- `.github/` — reproducible CI build and validation.
 
 ## Upstream references
 
 - [Victron gui-v2 source](https://github.com/victronenergy/gui-v2)
-- [GUI-v2 releases](https://github.com/victronenergy/gui-v2/releases)
+- [Upstream WASM workflow](https://github.com/victronenergy/gui-v2/blob/main/.github/workflows/build-wasm.yml)
+- [GUI plugin development and lifecycle issue](https://github.com/victronenergy/gui-v2/issues/2937)
+- [Initial GUI plugin implementation issue](https://github.com/victronenergy/gui-v2/issues/2623)
 - [GUI-v2 build instructions](https://github.com/victronenergy/gui-v2/wiki/How-to-build-venus-gui-v2)
-- [GUI-v2 plugin development guide](https://github.com/victronenergy/gui-v2/wiki/How-to-create-GUIv2-UI-Plugins)
 
-## Safety
-
-This is not an official Victron Energy product. Do not install experimental builds on a production GX device without reviewing compatibility, backup and rollback behaviour.
+This is an independent community project, not an official Victron Energy product.
