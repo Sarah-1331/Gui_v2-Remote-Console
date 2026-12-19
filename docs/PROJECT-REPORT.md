@@ -31,7 +31,7 @@ Conclusion: plugins are relevant for supported additional pages, but are not a g
 
 The local Mod Manager v1.15 modifies `dbus_systemcalc.py`. It uses the selected battery service's native `/TimeToGo` when present; otherwise it calculates a fallback from capacity, installed capacity and battery current, then publishes `/Dc/Battery/TimeToGo`.
 
-**Remote Console decision:** first inspect upstream system MQTT export and the browser's battery model. If the selected battery TTG is already exported, this may require only a GUI display change. If not, the data path/export needs to be addressed before UI work. Do not reimplement the calculation in JavaScript until the current Python behaviour, sign convention and units are checked.
+**Remote Console decision:** source inspection confirms that upstream `data/common/ActiveSystemBattery.qml` reads `<system service UID>/Dc/Battery/TimeToGo`, and the existing Battery widget already renders `Services.system.battery.timeToGo`. This is exactly the path written by the local systemcalc enhancement. Therefore no Battery widget patch or duplicate browser calculation is indicated. Runtime confirmation that this system path is present in the target's Remote Console MQTT feed remains outstanding.
 
 ### 2. Live Sensor Status Bar
 
