@@ -46,6 +46,22 @@ jobs:
             --source upstream/gui-v2 \
             --expected-commit cd8d73475f503699e6e86f6da2fc25181fa282b5
 
+      - name: Enable QML cache compilation for runtime validation
+        working-directory: upstream/gui-v2
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("scripts/build-wasm.sh")
+          source = path.read_text()
+          old = '-DCMAKE_BUILD_TYPE=MinSizeRel "${BASE_DIR}"'
+          new = '-DCMAKE_BUILD_TYPE=MinSizeRel -DNO_CACHEGEN=OFF "${BASE_DIR}"'
+          if source.count(old) != 1:
+              raise SystemExit("Could not identify the exact CMake configure command")
+          path.write_text(source.replace(old, new))
+          print("QML cache generation enabled: modified QML will be compiled and checked")
+          PY
+
       - name: Build Remote Console WebAssembly package
         working-directory: upstream/gui-v2
         run: bash scripts/build-wasm.sh
