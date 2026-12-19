@@ -205,34 +205,88 @@ def atomic_write(path: Path, data: str) -> None:
 
 
 def patch_statusbar(path: Path, mode: str) -> None:
+    """Port the Mod Manager live sensor row into the Remote Console status bar."""
+    import base64
     data = path.read_text(encoding="utf-8")
-    _, _, closing, _ = locate(
-        data,
-        r"\bRow\s*\{",
-        lambda body: re.search(r"\bid\s*:\s*connectivityRow\b", body),
-        [
-            (r"\bid\s*:\s*wifiButton\b", "Wi-Fi status button"),
-            (r"\bid\s*:\s*mobileButton\b", "mobile status button"),
-        ],
-        "Remote Console status-bar connectivity row",
-    )
-    if "id: remoteConsolePocLabel" in data:
-        raise ValueError("Status-bar POC label already exists")
-    if mode == "check":
-        print("Remote Console status-bar structure recognised")
-        return
-    label = '''
-        Label {
-            id: remoteConsolePocLabel
-            text: "REMOTE CONSOLE POC"
-            font.pixelSize: Theme.font_size_caption
-            color: Theme.color_font_primary
-            anchors.verticalCenter: parent.verticalCenter
-        }
+    if "id: liveSensorRow" in data or "id: waterRemaining" in data:
+        raise ValueError("Live sensor status-bar patch already exists")
+    marker = '''\tLabel {
+\t\tid: clockLabel
+\t\tanchors.centerIn: parent
+\t\tfont.pixelSize: Theme.font_size_body2
+\t\tvisible: !breadcrumbs.visible
+\t\ttext: ClockTime.currentTime
+\t}
+
+\tRow {
+\t\tid: connectivityRow
 '''
-    data = data[:closing] + label + data[closing:]
+    if marker not in data:
+        raise ValueError("Could not find the landscape status-bar clock/connectivity insertion point")
+    if mode == "check":
+        print("Remote Console live-sensor status-bar insertion point recognised")
+        return
+    shapes = {
+        "home": '<path d="M3 11L12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M9 21V13h6v8"/>',
+        "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18"/><path d="M5 5a15 15 0 0 1 14 14"/>',
+        "snow": '<g transform="translate(12,12)"><g id="arm"><line x1="0" y1="-10" x2="0" y2="0"/><line x1="-2" y1="-8" x2="0" y2="-10"/><line x1="2" y1="-8" x2="0" y2="-10"/></g><use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/></g>',
+        "water": '<path d="M12 2s-5 5-5 8a5 5 0 1 0 10 0c0-3-5-8-5-8zM12 20a3 3 0 0 1-3-3c0-2 2-5 3-6 1 1 3 4 3 6a3 3 0 0 1-3 3z"/>'
+    }
+    icons = {}
+    for name, shape in shapes.items():
+        for suffix, colour in (("", "white"), ("B", "black")):
+            svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" '
+                   f'fill="none" stroke="{colour}" stroke-width="1.6" '
+                   f'stroke-linecap="round" stroke-linejoin="round">{shape}</svg>')
+            icons[name + suffix] = "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
+    custom = '''\tRow {
+\t\tid: liveSensorRow
+\t\tspacing: 16
+\t\tanchors.verticalCenter: parent.verticalCenter
+\t\tanchors.right: clockLabel.left
+\t\tanchors.rightMargin: 20
+\t\tvisible: true
+\t\topacity: !breadcrumbs.visible ? 1 : 0
+\t\tBehavior on opacity { enabled: Global.animationEnabled
+\t\t\tOpacityAnimator { duration: Theme.animation_page_idleOpacity_duration } }
+\t\tVeQuickItem { id: internalTemp; uid: "dbus/com.victronenergy.temperature.adc_builtin_temp_3/Temperature" }
+\t\tVeQuickItem { id: externalTemp; uid: "dbus/com.victronenergy.temperature.adc_builtin_temp_2/Temperature" }
+\t\tVeQuickItem { id: fridgeTemp; uid: "dbus/com.victronenergy.temperature.adc_builtin_temp_1/Temperature" }
+\t\tVeQuickItem { id: hotWaterTemp; uid: "dbus/com.victronenergy.temperature.adc_builtin_temp_0/Temperature" }
+\t\tVeQuickItem { id: waterRemaining; uid: "dbus/com.victronenergy.tank.mopeka_df4fd70d0f62/Remaining" }
+\t\tVeQuickItem { id: themeMode; uid: "dbus/com.victronenergy.settings/Settings/Gui/ColorScheme" }
+\t\tRow { spacing: 4
+\t\t\tImage { width: 20; height: 20; fillMode: Image.PreserveAspectFit; source: themeMode.value === 1 ? "__HOME_B__" : "__HOME__" }
+\t\t\tLabel { text: internalTemp.valid ? internalTemp.value.toFixed(1) + "°C" : "--.-°C"; font.bold: true; font.pixelSize: 18 }
+\t\t}
+\t\tRow { spacing: 4
+\t\t\tImage { width: 20; height: 20; fillMode: Image.PreserveAspectFit; source: themeMode.value === 1 ? "__GLOBE_B__" : "__GLOBE__" }
+\t\t\tLabel { text: externalTemp.valid ? externalTemp.value.toFixed(1) + "°C" : "--.-°C"; font.bold: true; font.pixelSize: 18 }
+\t\t}
+\t\tRow { spacing: 4
+\t\t\tImage { width: 20; height: 20; fillMode: Image.PreserveAspectFit; source: themeMode.value === 1 ? "__SNOW_B__" : "__SNOW__" }
+\t\t\tLabel { text: fridgeTemp.valid ? fridgeTemp.value.toFixed(1) + "°C" : "--.-°C"; font.bold: true; font.pixelSize: 18 }
+\t\t}
+\t}
+\tRow {
+\t\tid: water
+\t\tspacing: 4
+\t\tanchors.verticalCenter: parent.verticalCenter
+\t\tanchors.left: alarmButton.visible && alarmButton.enabled ? alarmButton.right : notificationButton.visible ? notificationButton.right : connectivityRow.right
+\t\tanchors.leftMargin: 20
+\t\tvisible: waterRemaining.valid
+\t\topacity: !breadcrumbs.visible ? 1 : 0
+\t\tBehavior on opacity { enabled: Global.animationEnabled
+\t\t\tOpacityAnimator { duration: Theme.animation_page_idleOpacity_duration } }
+\t\tImage { width: 20; height: 20; fillMode: Image.PreserveAspectFit; source: themeMode.value === 1 ? "__WATER_B__" : "__WATER__" }
+\t\tLabel { text: waterRemaining.valid ? (waterRemaining.value * 1000).toFixed(0) + "L" : ""; font.bold: true; font.pixelSize: 18 }
+\t}
+'''
+    for key, value in icons.items():
+        custom = custom.replace("__" + key.upper() + "__", value)
+    data = data.replace(marker, marker.replace("\n\tRow {\n\t\tid: connectivityRow\n", "\n" + custom + "\tRow {\n\t\tid: connectivityRow\n"), 1)
     atomic_write(path, data)
-    print("Static REMOTE CONSOLE POC label added to the status bar")
+    print("Live temperature and fresh-water status indicators added with embedded theme-aware icons")
 
 
 def main() -> int:
