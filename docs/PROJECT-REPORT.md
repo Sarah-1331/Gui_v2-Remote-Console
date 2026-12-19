@@ -1,91 +1,77 @@
-# Project Report
+# Remote Console Project Report
+
+**Date:** 2026-12-19  
+**Stage:** Research and architecture. No code has been deployed to a device.
 
 ## Objective
 
-Provide selected features from the local GUI-v2 modification set in Victron Remote Console, while keeping the existing local-screen project independent and stable.
+Bring the four existing GUI-v2 Mod Manager enhancements to the browser-based Victron Remote Console while keeping the local Mod Manager independent and unchanged.
 
-## Existing local project boundary
+## Verified upstream architecture
 
-The existing repository is [Sarah-1331/Gui_v2-Mod-Manager](https://github.com/Sarah-1331/Gui_v2-Mod-Manager). It remains responsible for local GX display modifications and its current installer.
+The official `victronenergy/gui-v2` repository describes two execution paths:
+- Local GX display: QML running on the GX.
+- Remote Console: a WebAssembly build running in the browser, with device data exchanged over MQTT.
 
-This repository must not silently patch, replace, or change that installer during initial development. A future optional hand-off may be considered only after the Remote Console companion is independently proven. Declining or postponing it must never affect local installation.
+Changing QML on the GX therefore does not update the browser build. A Remote Console modification must be incorporated into the WASM build or use an extension point supported by the remote client.
 
-## Technical background
+The upstream workflow currently checks out GUI-v2 with recursive submodules, reads Qt and Emscripten versions from `scripts/.env`, installs/caches build dependencies, and runs the project's own `scripts/build-wasm.sh`. That script prepares a complete web asset directory. It renames the HTML entry point to `index.html`, applies JavaScript loader adjustments, writes the uncompressed WASM size, gzips the WASM, writes a SHA-256 checksum and removes the uncompressed binary from the deployment directory.
 
-GUI-v2 has separate local and remote execution paths. The local GUI uses QML files on the GX device. Remote Console runs a WebAssembly build in the browser and exchanges device data over MQTT. Editing local QML alone does not update the remote interface.
+The upstream wiki documents deployment to `/var/www/venus/gui-v2/` and refreshing the Remote Console through `svc -t /service/vrmlogger`. These are upstream instructions, not yet a validated procedure for this companion.
 
-Upstream GUI-v2 also has a plugin mechanism. Upstream development notes state that plugins can be loaded from the filesystem for local use and from MQTT for WASM clients. Plugin integration types have limitations: adding a new menu or page is not the same as modifying an existing built-in widget. Each modification must be assessed individually.
+## Plugin capability boundary
 
-## Compatibility baseline
+The upstream plugin development work introduced filesystem-loaded plugins for specific page integrations, including settings pages and device-list entries. A subsequent milestone added plugin data export through MQTT so WASM clients can load plugins. The upstream issue for the next phase still identifies broader integration types such as control cards and auxiliary pages as outstanding work.
 
-Do not hard-code one GUI-v2 version as universally correct. At build and install time, record and compare:
+Conclusion: plugins are relevant for supported additional pages, but are not a general-purpose extension mechanism for changing existing built-in widgets or the status bar. Do not try to force the four current modifications into plugin-only implementations.
 
-- Venus OS version and build identity, where available.
-- Installed GUI-v2 version or source revision.
-- Remote Console asset layout and required companion files.
-- Plugin API and integration types available in that release.
-- Target file hashes and current deployment state.
+## Assessment of the four existing enhancements
 
-The compatibility matrix must be based on upstream release/source evidence and device checks. A mismatch must stop deployment before backups or file replacement begin.
+### 1. Battery Time Estimator
 
-## Delivery strategy
+The local Mod Manager v1.15 modifies `dbus_systemcalc.py`. It uses the selected battery service's native `/TimeToGo` when present; otherwise it calculates a fallback from capacity, installed capacity and battery current, then publishes `/Dc/Battery/TimeToGo`.
 
-### Preferred: GUI-v2 plugin
+**Remote Console decision:** first inspect upstream system MQTT export and the browser's battery model. If the selected battery TTG is already exported, this may require only a GUI display change. If not, the data path/export needs to be addressed before UI work. Do not reimplement the calculation in JavaScript until the current Python behaviour, sign convention and units are checked.
 
-Use the plugin mechanism when the feature fits a supported integration type and the target release supports it in both local and WASM execution paths.
+### 2. Live Sensor Status Bar
 
-### Alternative: custom WASM build
+The local mod inserts a row into `StatusBar_Landscape.qml` and uses D-Bus bindings for internal, external and fridge temperature, hot-water temperature, water remaining and colour scheme. It installs custom SVG icon variants. The current source reads hot-water temperature but does not display it in the visible row shown in the installer transformation.
 
-A custom WASM build may be needed for changes to existing built-in widgets or unsupported plugin integration points. Build from a pinned upstream GUI-v2 revision with project changes applied reproducibly.
+**Remote Console decision:** the built-in status bar is not a current plugin extension point. Likely requires a source patch in the GUI-v2 status bar plus confirmation that the sensor paths are exported over MQTT and that icon resources are packaged correctly.
 
-Treat the build output as a complete deployment artifact set. Do not assume copying a single WASM file is sufficient; inspect the official workflow and deployment requirements for the selected revision.
+### 3. AC Widget Enhancements
 
-## Deployment architecture
+The local mod extends the built-in AC Input and AC Loads widgets with voltage, current and frequency. The installer includes separate preflight checks and a VE.Bus service-instance selection path.
 
-The eventual installer must:
+**Remote Console decision:** these are existing built-in widget modifications. Port the current service discovery and validity/visibility behaviour to the matching upstream GUI-v2 components, then build WASM. Do not hardcode a tty instance or assume the local widget's service binding is correct for all systems.
 
-1. Detect platform, OS version, GUI-v2 version and target layout.
-2. Validate all compatibility requirements.
-3. Prepare and verify the complete artifact set.
-4. Create a timestamped backup of every file that will change.
-5. Stage new files away from the live target.
-6. Validate staged files, checksums and companion assets.
-7. Deploy atomically where practical.
-8. Refresh the GUI/Remote Console using the release-appropriate method.
-9. Verify deployment and report the outcome.
-10. On failure, restore the exact prior files and verify rollback.
+### 4. Smaller Solar Widget
 
-A command returning successfully does not, by itself, prove that service refresh or VRM cache refresh succeeded.
+The local mod changes the Solar widget's preferred size to `VenusOS.OverviewWidget_PreferredSize_Any`.
 
-## Logging requirements
+**Remote Console decision:** this is a direct built-in widget behaviour change, not a supported plugin page. Apply a small, context-checked patch to the upstream Solar widget source and include it in the WASM build.
 
-Use clear statuses:
+## Proposed implementation
 
-- PASS — check completed successfully.
-- SKIP — not applicable or already in the requested state.
-- FAIL — a required check or operation failed.
-- RESTORE — backup or rollback action performed.
-- INFO — explanatory information.
+1. Pin the upstream GUI-v2 repository to an exact commit and record its GUI version and build inputs.
+2. Create a clean baseline CI build using the upstream build script and workflow approach.
+3. Add each enhancement as a small independent patch with strict context checks.
+4. Validate the full generated artifact set and its checksums.
+5. Only then design the GX deployment transaction and rollback.
+6. Test on the Raspberry Pi before any live Cerbo deployment.
 
-Each failure must identify the phase and target. Avoid unexplained numeric status output.
+A patch-based approach is preferred over maintaining an opaque long-lived fork. Each patch should be independently reviewable and easy to rebase when upstream changes.
 
-## Development stages
+## Deployment safety boundary
 
-- [x] Create a separate public repository.
-- [x] Establish scope and safety boundaries.
-- [ ] Pin and document supported Venus OS / GUI-v2 versions.
-- [ ] Map each modification to plugin, WASM, backend-data, or unsupported implementation.
-- [ ] Implement reproducible CI builds.
-- [ ] Add artifact validation and checksums.
-- [ ] Implement independent backup, staging, deployment and rollback.
-- [ ] Test on the Raspberry Pi test system.
-- [ ] Test on the live Cerbo only after the test system passes.
-- [ ] Consider optional integration with the local Mod Manager.
+The companion must only manage the Remote Console web asset directory. It must not edit `/opt/victronenergy/gui-v2/`, systemcalc, overlay-fs or the existing Mod Manager as part of Remote Console deployment. The exact target GUI version and asset layout must be confirmed before writing anything.
 
-## Explicit non-goals for the first stage
+## Sources
 
-- No changes to the local Mod Manager repository.
-- No changes to existing local QML modifications.
-- No changes to overlay-fs.
-- No automatic deployment to a live GX device.
-- No installer that guesses the target GUI-v2 version or overwrites unknown files.
+- https://github.com/victronenergy/gui-v2
+- https://github.com/victronenergy/gui-v2/blob/main/.github/workflows/build-wasm.yml
+- https://github.com/victronenergy/gui-v2/blob/main/scripts/build-wasm.sh
+- https://github.com/victronenergy/gui-v2/issues/2623
+- https://github.com/victronenergy/gui-v2/issues/2937
+- https://github.com/victronenergy/gui-v2/wiki/How-to-build-venus-gui-v2
+- https://github.com/Sarah-1331/Gui_v2-Mod-Manager
