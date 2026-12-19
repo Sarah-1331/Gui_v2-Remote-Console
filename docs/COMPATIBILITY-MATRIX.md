@@ -34,7 +34,7 @@ The current upstream `CMakeLists.txt` inspected for this report declares GUI-v2 
 
 ## Still required
 
-- Inspect the upstream system MQTT export/model for `Services.system.battery.timeToGo`.
+- Runtime-verify that the system MQTT feed carries `/Dc/Battery/TimeToGo` on the target Venus OS release.
 - Confirm the sensor UID paths and whether each is available over Remote Console MQTT.
 - Inspect the exact latest local AC widget transformation and compare it with current upstream service models.
 - Pin an upstream commit before writing patches.
