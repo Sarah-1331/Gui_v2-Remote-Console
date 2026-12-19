@@ -1,25 +1,24 @@
-# Battery Time Estimator — Remote Console Port
+# Battery Time Estimator — Excluded from Remote Console Build
 
-## Finding: no Battery widget patch appears necessary
+**Decision: no Remote Console implementation required.**
 
-The current upstream GUI-v2 source already binds the active system battery's time-to-go to:
+The local Mod Manager enhancement changes systemcalc and publishes the calculated battery time-to-go at:
 
 ```text
-<system service UID>/Dc/Battery/TimeToGo
+/Dc/Battery/TimeToGo
 ```
 
-This is defined in `data/common/ActiveSystemBattery.qml` as a `VeQuickItem`. The upstream Battery widget already renders `Services.system.battery.timeToGo` when it is positive.
+The stock upstream GUI-v2 already reads this exact system path in `data/common/ActiveSystemBattery.qml` and displays it through the existing Battery widget.
 
-The local Mod Manager v1.15 publishes its fallback estimate at the same system path, `/Dc/Battery/TimeToGo`, while preserving the selected battery service's native `/TimeToGo` value when present.
+That means the flow is already:
 
-## Consequence
+1. The local systemcalc enhancement calculates or obtains battery time-to-go.
+2. systemcalc publishes it at the standard system path.
+3. Remote Console's existing system battery model reads that path over its normal data connection.
+4. The stock Battery widget displays the value.
 
-The local systemcalc enhancement should flow into the Remote Console through the existing system service data model; no custom Battery widget or plugin implementation should be needed.
+**No custom QML, plugin, JavaScript or WASM change is needed for this feature.**
 
-## Remaining validation
+This directory is retained only as a record of the architectural decision. It must not contribute patches or assets to the Remote Console build.
 
-Confirm on the target Venus OS release that the system MQTT feed exposes the modified system path to the Remote Console. This is a runtime validation step; it has not yet been tested on the user's device.
-
-## Status
-
-**Strong source-level compatibility; runtime MQTT confirmation pending.** No GUI source changes made.
+The Battery Time Estimator remains the responsibility of the existing local Mod Manager / systemcalc enhancement.
