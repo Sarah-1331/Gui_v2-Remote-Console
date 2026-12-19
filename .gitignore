@@ -1,0 +1,22 @@
+# Build outputs
+/build/
+/dist/
+/artifacts/
+*.wasm
+*.zip
+
+# Local development and test state
+.env
+.env.*
+*.log
+*.tmp
+*.bak
+.cache/
+.venv/
+__pycache__/
+
+# Editor / OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
