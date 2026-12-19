@@ -1,71 +1,81 @@
 # Installation and Test Plan
 
-## Current state
+**Status: design only. No installer or supported deployable package exists yet.**
 
-There is no deployable installer yet. This repository currently contains project documentation and scaffolding only. Do not run an installation command from this repository on a GX device until a reviewed release explicitly provides one.
+## Scope
 
-## Intended deployment sequence
+The future companion will manage only the Remote Console web assets. Upstream GUI-v2 build documentation identifies this target:
 
-1. Identify the device and confirm the supported Venus OS platform.
-2. Detect the installed GUI-v2 release and Remote Console asset directory.
-3. Check that every required target and service is present.
-4. Check free space and write permissions.
-5. Verify the selected release compatibility manifest.
-6. Only after all preflight checks pass, create backups.
-7. Stage the complete release artifact set in a temporary directory.
-8. Verify hashes and required files before touching live files.
-9. Deploy the staged artifact set.
-10. Refresh GUI/Remote Console using the method verified for that release.
-11. Verify installed files and report the outcome.
+```text
+/var/www/venus/gui-v2/
+```
 
-A failed preflight must not create partial backups, alter files, restart services, or terminate unrelated local Mod Manager work.
+The installer must confirm the actual path and layout on the target before any operation.
 
-## Backup and rollback requirements
+It must not modify:
+- `/opt/victronenergy/gui-v2/` (local GUI source/QML);
+- `/opt/victronenergy/dbus-systemcalc-py/`;
+- `/data/apps/overlay-fs/` or its data;
+- the existing `Gui_v2-Mod-Manager` installer or state;
+- unrelated files or applications.
 
-- Preserve original paths, permissions and ownership where practical.
-- Record hashes of original and installed files.
-- Keep backups outside the deployment staging directory.
-- Never delete the previous known-good backup as part of a failed update.
-- Roll back only files owned by this companion and only to the matching backup.
-- Verify restored hashes after rollback.
-- If rollback fails, stop and print exact recovery paths and failed operations.
+## Preflight: all checks before backup
 
-## Test environments
+- Root privileges.
+- Venus OS and GUI-v2 version detection.
+- Explicit compatibility match against the release manifest.
+- Expected Remote Console directory and required files.
+- Required tools and service availability.
+- Sufficient free space for staging and full backup.
+- Valid package manifest and every file checksum.
+- No concurrent companion deployment.
+- Writable staging location and safe rollback location.
 
-### Raspberry Pi test system
+If any preflight check fails, stop without creating a backup or changing the device. Produce a report that names the failed check and reason.
 
-The initial device test target is the Raspberry Pi test system. Confirm actual OS and GUI-v2 versions at test time; do not rely on historical version notes.
+## Release package contract
 
-Test at minimum:
+Every release must include:
+- complete upstream-compatible `wasm/` asset set;
+- manifest with companion version, upstream repository and exact commit SHA, GUI version, supported Venus OS range and build inputs;
+- SHA-256 checksum for each deployed file;
+- exact managed file list and destination;
+- rollback identifier.
 
-- Supported-version detection.
-- Unsupported-version rejection without changes.
-- Missing-file and missing-service handling.
-- Backup creation and integrity.
-- Staging validation.
-- Successful deployment.
-- Failed deployment and rollback.
-- Re-run / idempotency.
-- Uninstall and preservation of unrelated files.
-- Remote Console access from a browser and through VRM where available.
+Do not deploy only `venus-gui-v2.wasm`. The upstream packaging script also handles the HTML entry point, JavaScript, Qt loader, icons, branding/support files, compressed WASM, size and checksum metadata.
 
-### Production Cerbo GX
+## Transactional deployment
 
-Only test on the production Cerbo after the same release has passed the Raspberry Pi test plan and a recoverable backup is available.
+1. Acquire an exclusive lock.
+2. Run every preflight check.
+3. Create a timestamped backup outside the live asset directory.
+4. Back up every file in the managed file list, preserving metadata.
+5. Verify backup hashes against the live source.
+6. Extract the release to a new staging directory.
+7. Verify all staged paths, sizes and checksums against the manifest.
+8. Confirm the managed file list does not unexpectedly include unrelated files.
+9. Activate only after the complete staged package passes verification.
+10. Restart `/service/vrmlogger` using the service command verified on that target.
+11. Verify live file hashes and service state.
+12. If activation or post-activation verification fails, restore the complete previous managed set and restart the service.
+13. Retain the backup and full report.
 
-## User-visible report
+Never recursively replace the whole live directory without first proving that every file there belongs to this companion's managed file set.
 
-The installer should report:
+## Rollback
 
-- Detected Venus OS and GUI-v2 versions.
-- Compatibility decision and reason.
-- Each mod installed, skipped or failed.
-- Backup location.
-- Files changed.
-- Service refresh result.
-- Verification result.
-- Rollback result, if applicable.
+Rollback must select a specific recorded backup, verify its completeness before changing live files, restore the exact pre-install managed set and metadata, restart the service, verify restored hashes, and retain the backup. It must not delete the only known-good copy.
 
-## Manual recovery
+Removal means restoring the pre-install Remote Console assets. It does not mean deleting web assets or touching the local GUI.
 
-Until an automated installer and rollback have been implemented and tested, make no manual changes to the Remote Console deployment directory using this project.
+## Test order
+
+1. Static validation and CI artifact checks.
+2. Raspberry Pi test system.
+3. Confirm local GUI is unchanged.
+4. Confirm browser Remote Console loads and standard pages work.
+5. Verify each added value against the corresponding live device data.
+6. Test failed deployment rollback, normal rollback, reinstall and update.
+7. Only after these pass, request explicit live Cerbo testing.
+
+No device test has been performed by this repository's initial documentation work.
