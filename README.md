@@ -1,6 +1,6 @@
 # GUI-v2 Remote Console
 
-A dedicated WebAssembly build of Victron GUI-v2 for the Venus OS 3.85 Remote Console. The project adds live AC Input and AC Loads readings, plus the temperature and tank-level sensor row from the Mod Menu.
+A dedicated WebAssembly build of Victron GUI-v2 for the Venus OS 3.86 Remote Console. Feature packages are built independently so the Mod Manager can install AC widgets, the live sensor row, or both without enabling unselected features.
 
 ## Features
 
@@ -14,13 +14,13 @@ A dedicated WebAssembly build of Victron GUI-v2 for the Venus OS 3.85 Remote Con
 
 ## Compatibility
 
-- Venus OS **v3.85** (build version `20261022164917`).
+- Venus OS **v3.86** (upstream GUI-v2 commit `5e17427023354b85d12601ae77408f93e0bc0166`).
 - Remote Console installation directory: `/var/www/venus/gui-v2`.
 - The AC readings currently target VE.Bus service `com.victronenergy.vebus.ttyS4` (instance 276). The build is intended for this tested device configuration.
 
 ## Install on a Cerbo GX
 
-1. Open the [latest release](https://github.com/Sarah-1331/Gui_v2-Remote-Console/releases/latest) and download `remote-console-gui-v2-ac-widgets-ttyS4-v385.tar.gz`.
+Use the [GUI-v2 Mod Manager](https://github.com/Sarah-1331/Gui_v2-Mod-Manager) to select the matching AC, sensors, or combined package automatically. Manual downloads are available from the [releases page](https://github.com/Sarah-1331/Gui_v2-Remote-Console/releases).
 2. Copy the archive to `/data/remote-console-gui-v2.tar.gz` on the Cerbo (for example, using SCP).
 3. Run the following as root over SSH:
 
