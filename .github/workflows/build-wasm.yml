@@ -1,4 +1,5 @@
 name: Build all-in-one Remote Console
+# Stable packages publish from main; rolling development packages publish from test.
 
 on:
   workflow_dispatch:
