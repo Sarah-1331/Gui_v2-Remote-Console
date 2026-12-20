@@ -42,7 +42,7 @@ jobs:
 
       - name: Apply all Remote Console enhancements
         run: |
-          python3 mods/ac-widget-enhancements/apply.py \
+          python3 patches/remote-console/apply.py \
             --source upstream/gui-v2 \
             --expected-commit 5e17427023354b85d12601ae77408f93e0bc0166
 
