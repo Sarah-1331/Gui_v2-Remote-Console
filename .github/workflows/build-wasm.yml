@@ -87,10 +87,12 @@ jobs:
           (cd "$checksum_dir" && sha256sum -c venus-gui-v2.wasm.sha256)
           echo "Complete all-in-one Remote Console package validated for Venus OS 3.86."
 
-      - name: Package Remote Console release
+      - name: Package Remote Console release and checksum
         run: |
+          set -euo pipefail
           archive="remote-console-v386.tar.gz"
           tar -czf "$archive" -C upstream/gui-v2/build-wasm_files_to_copy/wasm .
+          sha256sum "$archive" > "$archive.sha256"
           echo "ARCHIVE=$archive" >> "$GITHUB_ENV"
 
       - name: Upload Remote Console build artifact
@@ -101,7 +103,21 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Publish installable Remote Console release
+      - name: Publish rolling test package
+        if: github.ref == 'refs/heads/test/current-development'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: venus-os-v3.86-test-current
+          name: Venus OS 3.86 Remote Console - Current Test Build
+          files: |
+            remote-console-v386.tar.gz
+            remote-console-v386.tar.gz.sha256
+          overwrite_files: true
+          prerelease: true
+          generate_release_notes: false
+          make_latest: false
+
+      - name: Publish stable stock Remote Console release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
