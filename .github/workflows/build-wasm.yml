@@ -1,10 +1,10 @@
-name: Remote Console WASM build
+name: Build all-in-one Remote Console
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'mods/ac-widget-enhancements/**'
+      - 'patches/remote-console/**'
       - '.github/workflows/build-wasm.yml'
 
 concurrency:
@@ -35,7 +35,7 @@ jobs:
 
       - name: Validate all Remote Console enhancements
         run: |
-          python3 mods/ac-widget-enhancements/apply.py \
+          python3 patches/remote-console/apply.py \
             --source upstream/gui-v2 \
             --expected-commit 5e17427023354b85d12601ae77408f93e0bc0166 \
             --check-only
