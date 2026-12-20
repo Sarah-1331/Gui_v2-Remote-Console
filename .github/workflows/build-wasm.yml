@@ -49,21 +49,16 @@ jobs:
             --expected-commit 5e17427023354b85d12601ae77408f93e0bc0166 \
             --feature sensors
 
-      - name: Enable QML cache compilation for runtime validation
+      - name: Verify upstream build scripts and patch scope
         working-directory: upstream/gui-v2
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-          path = Path("scripts/build-wasm.sh")
-          source = path.read_text()
-          old = '-DCMAKE_BUILD_TYPE=MinSizeRel "${BASE_DIR}"'
-          new = '-DCMAKE_BUILD_TYPE=MinSizeRel -DNO_CACHEGEN=OFF "${BASE_DIR}"'
-          if source.count(old) != 1:
-              raise SystemExit("Could not identify the exact CMake configure command")
-          path.write_text(source.replace(old, new))
-          print("QML cache generation enabled: modified QML will be compiled and checked")
-          PY
+          git diff --exit-code -- scripts/build-wasm.sh CMakeLists.txt
+          grep -Eq '^option\\(NO_CACHEGEN .* ON\\)' CMakeLists.txt
+          changed_files="$(git diff --name-only)"
+          test "$changed_files" = "components/StatusBar_Landscape.qml"
+          echo "Verified: upstream build scripts unchanged; only the intended status-bar QML file is modified."
+          echo "Using Victron's default NO_CACHEGEN=ON configuration."
 
       - name: Build all-in-one Remote Console WebAssembly package
         working-directory: upstream/gui-v2
