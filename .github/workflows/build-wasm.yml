@@ -104,7 +104,7 @@ jobs:
           retention-days: 14
 
       - name: Publish rolling test package
-        if: github.ref == 'refs/heads/test/current-development'
+        if: github.ref == 'refs/heads/test'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: venus-os-v3.86-test-current
