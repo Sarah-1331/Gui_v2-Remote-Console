@@ -43,15 +43,15 @@ jobs:
 
       - name: Validate Remote Console patch compatibility
         run: |
-          python3 mods/ac-widget-enhancements/apply.py \\
-            --source upstream/gui-v2 \\
-            --expected-commit ${{ matrix.upstream_commit }} \\
+          python3 mods/ac-widget-enhancements/apply.py \
+            --source upstream/gui-v2 \
+            --expected-commit ${{ matrix.upstream_commit }} \
             --check-only
 
       - name: Apply Remote Console enhancements
         run: |
-          python3 mods/ac-widget-enhancements/apply.py \\
-            --source upstream/gui-v2 \\
+          python3 mods/ac-widget-enhancements/apply.py \
+            --source upstream/gui-v2 \
             --expected-commit ${{ matrix.upstream_commit }}
 
       - name: Enable QML cache compilation for runtime validation
