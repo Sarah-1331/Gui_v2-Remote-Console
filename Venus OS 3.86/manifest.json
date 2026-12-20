@@ -4,12 +4,14 @@
   "firmware_version": "3.86",
   "status": "available",
   "package": {
-    "url": "https://github.com/Sarah-1331/Gui_v2-Remote-Console/releases/download/venus-os-v3.86-7aa1bf3c920dc423a13728875f31ea2ad170203c/remote-console-v386.tar.gz",
-    "filename": "remote-console-v386.tar.gz",
-    "sha256": "cea1c7fca9d39ca0c1fd347ed084c9f74f76b5647227393ea02cfaa0c27684ae"
+    "url": "https://github.com/Sarah-1331/Gui_v2-Remote-Console/releases/download/venus-os-v3.86-stock-f13b7c70ff668f8db27f43fc31ade4fdd25d175c/remote-console-v386-stock.tar.gz",
+    "filename": "remote-console-v386-stock.tar.gz",
+    "sha256": "ea1710765cf5fc49ab61359f1e1baa9357482c7fed0040de1f3dcedfd2524252"
   },
   "build": {
     "upstream_repository": "https://github.com/victronenergy/gui-v2",
-    "upstream_commit": "5e17427023354b85d12601ae77408f93e0bc0166"
+    "upstream_commit": "5e17427023354b85d12601ae77408f93e0bc0166",
+    "type": "unmodified upstream stock",
+    "enhancement_patches": "none"
   }
 }
