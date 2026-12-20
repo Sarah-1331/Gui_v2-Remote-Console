@@ -4,9 +4,9 @@
   "firmware_version": "3.86",
   "status": "available",
   "package": {
-    "url": "https://github.com/Sarah-1331/Gui_v2-Remote-Console/releases/download/ac-widgets-v386-a3675adffb6c24917d743364a5fd631256b26d87/remote-console-gui-v2-ac-widgets-ttyS4-v386.tar.gz",
-    "filename": "remote-console-gui-v2-ac-widgets-ttyS4-v386.tar.gz",
-    "sha256": "a98c1bcc8ed595411948327fd75fa4f40417b5a286a47fd97ca83f2a8dac1b56"
+    "url": "https://github.com/Sarah-1331/Gui_v2-Remote-Console/releases/download/venus-os-v3.86-7aa1bf3c920dc423a13728875f31ea2ad170203c/remote-console-v386.tar.gz",
+    "filename": "remote-console-v386.tar.gz",
+    "sha256": "cea1c7fca9d39ca0c1fd347ed084c9f74f76b5647227393ea02cfaa0c27684ae"
   },
   "build": {
     "upstream_repository": "https://github.com/victronenergy/gui-v2",
