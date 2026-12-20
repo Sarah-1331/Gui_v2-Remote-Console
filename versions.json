@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "project": "GUI-v2 Remote Console",
+  "versions": {
+    "3.85": "Venus OS 3.85/manifest.json",
+    "3.86": "Venus OS 3.86/manifest.json"
+  }
+}

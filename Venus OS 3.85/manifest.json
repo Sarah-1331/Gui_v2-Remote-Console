@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "product": "remote-console",
+  "firmware_version": "3.85",
+  "status": "available",
+  "package": {
+    "url": "https://github.com/Sarah-1331/Gui_v2-Remote-Console/releases/download/ac-widgets-516bdc7e0aefe22abec22ef8b47b206e9d2ef85c/remote-console-gui-v2-ac-widgets-ttyS4-v385.tar.gz",
+    "filename": "remote-console-gui-v2-ac-widgets-ttyS4-v385.tar.gz",
+    "sha256": "3cc6fd65468a7c89c12c033cabd6eb7ab150b93b73dffd2692cf4354f2315777"
+  },
+  "build": {
+    "upstream_repository": "https://github.com/victronenergy/gui-v2",
+    "upstream_commit": null,
+    "note": "Existing working 3.85 release retained. Its original upstream commit is not recorded in the current Mod Manager configuration; do not infer it."
+  }
+}

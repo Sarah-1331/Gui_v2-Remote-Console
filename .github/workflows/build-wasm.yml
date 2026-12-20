@@ -1,10 +1,10 @@
-name: Remote Console WASM build
+name: Build all-in-one Remote Console
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'mods/ac-widget-enhancements/**'
+      - 'patches/remote-console/**'
       - '.github/workflows/build-wasm.yml'
 
 concurrency:
@@ -35,14 +35,14 @@ jobs:
 
       - name: Validate all Remote Console enhancements
         run: |
-          python3 mods/ac-widget-enhancements/apply.py \
+          python3 patches/remote-console/apply.py \
             --source upstream/gui-v2 \
             --expected-commit 5e17427023354b85d12601ae77408f93e0bc0166 \
             --check-only
 
       - name: Apply all Remote Console enhancements
         run: |
-          python3 mods/ac-widget-enhancements/apply.py \
+          python3 patches/remote-console/apply.py \
             --source upstream/gui-v2 \
             --expected-commit 5e17427023354b85d12601ae77408f93e0bc0166
 
@@ -87,23 +87,24 @@ jobs:
 
       - name: Package Remote Console release
         run: |
-          archive="remote-console-gui-v2-ttyS4-v386.tar.gz"
+          archive="remote-console-v386.tar.gz"
           tar -czf "$archive" -C upstream/gui-v2/build-wasm_files_to_copy/wasm .
           echo "ARCHIVE=$archive" >> "$GITHUB_ENV"
 
       - name: Upload Remote Console build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: remote-console-gui-v2-ttyS4-v386
-          path: remote-console-gui-v2-ttyS4-v386.tar.gz
+          name: remote-console-v386
+          path: remote-console-v386.tar.gz
           if-no-files-found: error
           retention-days: 14
 
       - name: Publish installable Remote Console release
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: remote-console-v386-${{ github.sha }}
-          name: GUI-v2 Remote Console all-in-one v386 (${{ github.sha }})
-          files: remote-console-gui-v2-ttyS4-v386.tar.gz
+          tag_name: venus-os-v3.86-${{ github.sha }}
+          name: Venus OS 3.86 Remote Console (${{ github.sha }})
+          files: remote-console-v386.tar.gz
           generate_release_notes: false
           make_latest: false

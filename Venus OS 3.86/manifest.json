@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "product": "remote-console",
+  "firmware_version": "3.86",
+  "status": "available",
+  "package": {
+    "url": "https://github.com/Sarah-1331/Gui_v2-Remote-Console/releases/download/ac-widgets-v386-a3675adffb6c24917d743364a5fd631256b26d87/remote-console-gui-v2-ac-widgets-ttyS4-v386.tar.gz",
+    "filename": "remote-console-gui-v2-ac-widgets-ttyS4-v386.tar.gz",
+    "sha256": "a98c1bcc8ed595411948327fd75fa4f40417b5a286a47fd97ca83f2a8dac1b56"
+  },
+  "build": {
+    "upstream_repository": "https://github.com/victronenergy/gui-v2",
+    "upstream_commit": "5e17427023354b85d12601ae77408f93e0bc0166"
+  }
+}

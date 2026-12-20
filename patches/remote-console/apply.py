@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Patch the built-in AC Input and AC Loads widgets for the Remote Console."""
+"""Apply the all-in-one AC widget and live sensor enhancements to Remote Console GUI-v2."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-UPSTREAM_COMMIT = "cd8d73475f503699e6e86f6da2fc25181fa282b5"
+UPSTREAM_COMMIT = "5e17427023354b85d12601ae77408f93e0bc0166"
 
 
 def brace_end(source: str, opening: int) -> int:
@@ -146,7 +146,7 @@ def patch_input(path: Path, mode: str) -> None:
         return
     data = data[:closing + 1] + "\n\n" + make_live_values("input") + data[closing + 1:]
     atomic_write(path, data)
-    print("AC Input live values added (VE.Bus ttyS4 ActiveIn L1)")
+    print("AC Input live values added (active VE.Bus service, ActiveIn L1)")
 
 
 def patch_loads(path: Path, mode: str) -> None:
@@ -192,7 +192,7 @@ def patch_loads(path: Path, mode: str) -> None:
     )
     data = data[:line_start] + replacement + data[closing + 1:]
     atomic_write(path, data)
-    print("AC Loads live values added (VE.Bus ttyS4 AC Out L1)")
+    print("AC Loads live values added (active VE.Bus service, AC Out L1)")
 
 
 def atomic_write(path: Path, data: str) -> None:
