@@ -2,7 +2,7 @@
   "schema_version": 1,
   "product": "remote-console",
   "firmware_version": "3.85",
-  "status": "available",
+  "status": "unavailable",
   "package": {
     "url": "https://github.com/Sarah-1331/Gui_v2-Remote-Console/releases/download/ac-widgets-516bdc7e0aefe22abec22ef8b47b206e9d2ef85c/remote-console-gui-v2-ac-widgets-ttyS4-v385.tar.gz",
     "filename": "remote-console-gui-v2-ac-widgets-ttyS4-v385.tar.gz",
