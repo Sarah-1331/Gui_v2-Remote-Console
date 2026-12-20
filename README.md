@@ -1,42 +1,66 @@
 # GUI-v2 Remote Console
 
-A single all-in-one WebAssembly build of Victron GUI-v2 for the Venus OS 3.86 Remote Console. The package contains both AC widget enhancements and the live sensor status row. There are no separate AC, Sensors or combined builds.
+A single all-in-one WebAssembly build of Victron GUI-v2 for each supported Venus OS release. Each firmware version receives one complete package containing the AC widget enhancements and live sensor status row. There are no separate AC-only or Sensors-only Remote Console packages.
 
 ## Included enhancements
 
-- AC Input: VE.Bus `/Ac/ActiveIn/L1/V`, `/Ac/ActiveIn/L1/I` and `/Ac/ActiveIn/L1/F`.
-- AC Loads: VE.Bus `/Ac/Out/L1/V`, `/Ac/Out/L1/I` and `/Ac/Out/L1/F`.
+- AC Input: active VE.Bus service `/Ac/ActiveIn/L1/V`, `/Ac/ActiveIn/L1/I` and `/Ac/ActiveIn/L1/F`.
+- AC Loads: active VE.Bus service `/Ac/Out/L1/V`, `/Ac/Out/L1/I` and `/Ac/Out/L1/F`.
 - Status bar sensors: internal temperature, external temperature, fridge temperature and tank level.
 - Tank level is displayed in litres.
-- Sensor icons are embedded in QML, so no separate icon files need installing.
-- The stock GUI-v2 widgets and Remote Console package are retained.
-- This project modifies the Remote Console web/WASM package only. It does not modify the Cerbo's local touchscreen GUI and is maintained separately from the Mod Manager repository.
+- Sensor icons are embedded in QML and follow the active GUI colour scheme.
+- Stock GUI-v2 widgets and Remote Console functionality are retained.
+- This project changes the Remote Console web/WASM package only. It does not modify the Cerbo's local touchscreen GUI and remains separate from the Mod Manager repository.
 
-## Compatibility
+## Version support and package discovery
 
-- Venus OS **v3.86** (upstream GUI-v2 commit `5e17427023354b85d12601ae77408f93e0bc0166`).
-- Remote Console installation directory: `/var/www/venus/gui-v2`.
-- The AC readings resolve the active VE.Bus service through GUI-v2 (`Global.system.veBus.serviceUid`), rather than hard-coding a `ttyS` instance.
+The root `versions.json` file is the authoritative index of supported Venus OS versions. Each version folder contains its own `manifest.json`, which records:
+
+- Exact Venus OS firmware version.
+- Package availability.
+- GitHub Release download URL and archive filename.
+- SHA-256 checksum.
+- Pinned upstream Victron GUI-v2 commit, where recorded.
+
+Current supported packages:
+
+| Venus OS | Status | Package |
+|---|---|---|
+| 3.85 | Available | Existing verified release retained |
+| 3.86 | Available | Existing verified release retained |
+
+The existing 3.85 and 3.86 release assets and checksums have been carried forward unchanged. The original upstream commit for the legacy 3.85 package was not recorded in the Mod Manager configuration, so its manifest deliberately leaves that field unset rather than guessing.
+
+To add support for a future Venus OS release, add a folder named `Venus OS X.YY`, add its manifest, publish the matching all-in-one archive as a GitHub Release asset, and add the folder's manifest path to `versions.json`. Mod Manager reads this index and selects the exact matching firmware version; it does not need a new hard-coded case for each release.
+
+Large package archives are hosted as GitHub Release assets rather than committed into Git history. The version folders hold the small metadata files used for discovery and validation.
 
 ## Install on a Cerbo GX
 
-The recommended method is the [GUI-v2 Mod Manager](https://github.com/Sarah-1331/Gui_v2-Mod-Manager). It detects the Venus OS version and installs the one matching all-in-one Remote Console package:
+Use the [GUI-v2 Mod Manager](https://github.com/Sarah-1331/Gui_v2-Mod-Manager). It detects the installed Venus OS version, reads `versions.json`, validates the matching version manifest, downloads the release asset and checks its SHA-256 before staging the Remote Console replacement.
 
-- `remote-console-gui-v2-ttyS4-v386.tar.gz`
-
-The Mod Manager validates the downloaded archive, gzip stream and WASM SHA-256 checksum before replacing the Remote Console package. It preserves the original package under `/data/gui-v2-mod-manager/original` and restarts `/service/vrmlogger`. The local touchscreen GUI under `/opt/victronenergy/gui-v2` is not modified by this integration.
+The original Remote Console package is backed up independently under `/data/gui-v2-mod-manager/remote-console/original`. The local touchscreen GUI under `/opt/victronenergy/gui-v2` is not modified.
 
 Manual downloads are available from the [releases page](https://github.com/Sarah-1331/Gui_v2-Remote-Console/releases). Select the asset matching your Venus OS series.
 
-After installation, reload the Remote Console in your browser.
-
 ## Repository layout
 
-- `patches/remote-console/apply.py` contains the combined AC-widget and live-sensor QML patcher.
-- `.github/workflows/build-wasm.yml` validates the pinned upstream source, applies both enhancements, builds the WebAssembly package and publishes the versioned release.
+```
+versions.json
+Venus OS 3.85/
+  manifest.json
+Venus OS 3.86/
+  manifest.json
+patches/
+  remote-console/
+    apply.py
+.github/
+  workflows/
+    build-wasm.yml
+```
 
 ## Build
 
-GitHub Actions currently creates the all-in-one package for Venus OS 3.86. The AC and Sensors QML patches are both applied, compiled into the WebAssembly package, then the compressed WASM and SHA-256 checksum are validated before a version-specific release is published.
+The GitHub Actions workflow currently builds the all-in-one Venus OS 3.86 package from the pinned Victron GUI-v2 commit `5e17427023354b85d12601ae77408f93e0bc0166`. It validates the expected upstream source, applies both enhancement groups, enables QML cache compilation, builds the WebAssembly package, and validates the gzip stream and embedded WASM SHA-256.
 
-The Venus OS 3.86 build uses Victron GUI-v2 commit `5e17427023354b85d12601ae77408f93e0bc0166`.
+A new firmware version must not be marked available until its upstream commit has been pinned and the resulting package has passed the build and archive checks.
