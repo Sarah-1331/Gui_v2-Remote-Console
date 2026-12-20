@@ -33,18 +33,20 @@ jobs:
         working-directory: upstream/gui-v2
         run: bash scripts/build-wasm-install-requirements.sh
 
-      - name: Validate all Remote Console enhancements
+      - name: Validate AC Input and AC Loads enhancements only
         run: |
-          python3 patches/remote-console/apply.py \
-            --source upstream/gui-v2 \
-            --expected-commit 5e17427023354b85d12601ae77408f93e0bc0166 \
+          python3 patches/remote-console/apply.py \\
+            --source upstream/gui-v2 \\
+            --expected-commit 5e17427023354b85d12601ae77408f93e0bc0166 \\
+            --feature ac \\
             --check-only
 
-      - name: Apply all Remote Console enhancements
+      - name: Apply AC Input and AC Loads enhancements only
         run: |
-          python3 patches/remote-console/apply.py \
-            --source upstream/gui-v2 \
-            --expected-commit 5e17427023354b85d12601ae77408f93e0bc0166
+          python3 patches/remote-console/apply.py \\
+            --source upstream/gui-v2 \\
+            --expected-commit 5e17427023354b85d12601ae77408f93e0bc0166 \\
+            --feature ac
 
       - name: Enable QML cache compilation for runtime validation
         working-directory: upstream/gui-v2
