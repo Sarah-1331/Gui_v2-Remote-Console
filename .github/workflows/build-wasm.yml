@@ -122,6 +122,6 @@ jobs:
         with:
           tag_name: remote-console-${{ matrix.feature_set }}-${{ matrix.venus_series }}-${{ github.sha }}
           name: GUI-v2 Remote Console ${{ matrix.feature_set }} ${{ matrix.venus_series }} (${{ github.sha }})
-          files: remote-console-gui-v2-ac-widgets-ttyS4-${{ matrix.venus_series }}.tar.gz
+          files: remote-console-gui-v2-${{ matrix.feature_set }}-ttyS4-${{ matrix.venus_series }}.tar.gz
           generate_release_notes: false
           make_latest: false
