@@ -37,11 +37,15 @@ Large package archives are hosted as GitHub Release assets rather than committed
 
 ## Install on a Cerbo GX
 
-Use the [GUI-v2 Mod Manager](https://github.com/Sarah-1331/Gui_v2-Mod-Manager). It detects the installed Venus OS version, reads `versions.json`, validates the matching version manifest, downloads the release asset and checks its SHA-256 before staging the Remote Console replacement.
+Install through the [GUI-v2 Mod Manager](https://github.com/Sarah-1331/Gui_v2-Mod-Manager). Overlay-fs is mandatory; there is no direct-write installation mode.
 
-The original Remote Console package is backed up independently under `/data/gui-v2-mod-manager/remote-console/original`. The local touchscreen GUI under `/opt/victronenergy/gui-v2` is not modified.
+The Mod Manager installs overlay-fs automatically from the separate [Sarah-1331 overlay-fs repository](https://github.com/Sarah-1331/venus-os_overlay-fs) if it is not present. It registers `/var/www/venus` independently of the local GUI and systemcalc overlays, enables overlay-fs, and verifies active mount coverage before changing any Remote Console files. If installation, mounting or verification fails, it stops rather than writing to the underlying Venus OS filesystem.
 
-Manual downloads are available from the [releases page](https://github.com/Sarah-1331/Gui_v2-Remote-Console/releases). Select the asset matching your Venus OS series.
+After verification, the Mod Manager detects the installed Venus OS version, reads `versions.json`, validates the matching manifest, downloads the release asset and checks its SHA-256. It safely validates the archive, backs up the original Remote Console files under `/data/gui-v2-mod-manager/remote-console/original`, and copies the package into the existing `/var/www/venus/gui-v2` directory in place. It never renames, removes or replaces the overlay mountpoint or its `gui-v2` child directory.
+
+Removal restores original files in place and removes only package-added files and this Mod Manager's overlay registration. Other applications' registrations and shared overlay data are preserved. The local touchscreen GUI under `/opt/victronenergy/gui-v2` is managed separately and is not replaced by this Remote Console package.
+
+Manual downloads are available from the [releases page](https://github.com/Sarah-1331/Gui_v2-Remote-Console/releases), but a manual archive download is not an installation procedure; use the Mod Manager so overlay and safety checks are performed.
 
 ## Repository layout
 
