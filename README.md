@@ -16,7 +16,7 @@ A single all-in-one WebAssembly build of Victron GUI-v2 for the Venus OS 3.86 Re
 
 - Venus OS **v3.86** (upstream GUI-v2 commit `5e17427023354b85d12601ae77408f93e0bc0166`).
 - Remote Console installation directory: `/var/www/venus/gui-v2`.
-- The AC readings currently target VE.Bus service `com.victronenergy.vebus.ttyS4` (instance 276). The build is intended for this tested device configuration.
+- The AC readings resolve the active VE.Bus service through GUI-v2 (`Global.system.veBus.serviceUid`), rather than hard-coding a `ttyS` instance.
 
 ## Install on a Cerbo GX
 
@@ -30,8 +30,13 @@ Manual downloads are available from the [releases page](https://github.com/Sarah
 
 After installation, reload the Remote Console in your browser.
 
+## Repository layout
+
+- `patches/remote-console/apply.py` contains the combined AC-widget and live-sensor QML patcher.
+- `.github/workflows/build-wasm.yml` validates the pinned upstream source, applies both enhancements, builds the WebAssembly package and publishes the versioned release.
+
 ## Build
 
-GitHub Actions creates one all-in-one package for each supported Venus OS series. The AC and Sensors QML patches are both applied, compiled into the WebAssembly package, then the compressed WASM and SHA-256 checksum are validated before a version-specific release is published.
+GitHub Actions currently creates the all-in-one package for Venus OS 3.86. The AC and Sensors QML patches are both applied, compiled into the WebAssembly package, then the compressed WASM and SHA-256 checksum are validated before a version-specific release is published.
 
 The Venus OS 3.86 build uses Victron GUI-v2 commit `5e17427023354b85d12601ae77408f93e0bc0166`.
