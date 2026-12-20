@@ -23,6 +23,16 @@ jobs:
         include:
           - venus_series: v386
             upstream_commit: 5e17427023354b85d12601ae77408f93e0bc0166
+            feature_set: ac
+            feature_args: --feature ac
+          - venus_series: v386
+            upstream_commit: 5e17427023354b85d12601ae77408f93e0bc0166
+            feature_set: sensors
+            feature_args: --feature sensors
+          - venus_series: v386
+            upstream_commit: 5e17427023354b85d12601ae77408f93e0bc0166
+            feature_set: all
+            feature_args: ""
     steps:
       - name: Checkout companion repository
         uses: actions/checkout@v4
@@ -44,6 +54,8 @@ jobs:
           python3 mods/ac-widget-enhancements/apply.py \
             --source upstream/gui-v2 \
             --expected-commit ${{ matrix.upstream_commit }} \
+            ${{ matrix.feature_args }} \
+            ${{ matrix.feature_args }} \
             --check-only
 
       - name: Apply Remote Console enhancements
@@ -93,23 +105,23 @@ jobs:
 
       - name: Package Remote Console release
         run: |
-          archive="remote-console-gui-v2-ac-widgets-ttyS4-${{ matrix.venus_series }}.tar.gz"
+          archive="remote-console-gui-v2-${{ matrix.feature_set }}-ttyS4-${{ matrix.venus_series }}.tar.gz"
           tar -czf "$archive" -C upstream/gui-v2/build-wasm_files_to_copy/wasm .
           echo "ARCHIVE=$archive" >> "$GITHUB_ENV"
 
       - name: Upload Remote Console build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: remote-console-gui-v2-ac-widgets-ttyS4-${{ matrix.venus_series }}
-          path: remote-console-gui-v2-ac-widgets-ttyS4-${{ matrix.venus_series }}.tar.gz
+          name: remote-console-gui-v2-${{ matrix.feature_set }}-ttyS4-${{ matrix.venus_series }}
+          path: remote-console-gui-v2-${{ matrix.feature_set }}-ttyS4-${{ matrix.venus_series }}.tar.gz
           if-no-files-found: error
           retention-days: 14
 
       - name: Publish installable Remote Console release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ac-widgets-${{ matrix.venus_series }}-${{ github.sha }}
-          name: GUI-v2 Remote Console AC widgets ${{ matrix.venus_series }} (${{ github.sha }})
+          tag_name: remote-console-${{ matrix.feature_set }}-${{ matrix.venus_series }}-${{ github.sha }}
+          name: GUI-v2 Remote Console ${{ matrix.feature_set }} ${{ matrix.venus_series }} (${{ github.sha }})
           files: remote-console-gui-v2-ac-widgets-ttyS4-${{ matrix.venus_series }}.tar.gz
           generate_release_notes: false
           make_latest: false
