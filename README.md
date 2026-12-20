@@ -27,9 +27,9 @@ Current supported packages:
 | Venus OS | Status | Package |
 |---|---|---|
 | 3.85 | Available | Existing verified release retained |
-| 3.86 | Available | Existing verified release retained |
+| 3.86 | Available | Latest all-in-one release: [venus-os-v3.86-7aa1bf3c](https://github.com/Sarah-1331/Gui_v2-Remote-Console/releases/tag/venus-os-v3.86-7aa1bf3c920dc423a13728875f31ea2ad170203c) |
 
-The existing 3.85 and 3.86 release assets and checksums have been carried forward unchanged. The original upstream commit for the legacy 3.85 package was not recorded in the Mod Manager configuration, so its manifest deliberately leaves that field unset rather than guessing.
+The existing 3.85 release asset and checksum have been retained unchanged. The 3.86 manifest now points to the latest all-in-one release asset and its SHA-256 digest. The original upstream commit for the legacy 3.85 package was not recorded in the Mod Manager configuration, so its manifest deliberately leaves that field unset rather than guessing.
 
 To add support for a future Venus OS release, add a folder named `Venus OS X.YY`, add its manifest, publish the matching all-in-one archive as a GitHub Release asset, and add the folder's manifest path to `versions.json`. Mod Manager reads this index and selects the exact matching firmware version; it does not need a new hard-coded case for each release.
 
