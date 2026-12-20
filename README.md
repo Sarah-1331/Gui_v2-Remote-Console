@@ -20,62 +20,20 @@ A dedicated WebAssembly build of Victron GUI-v2 for the Venus OS 3.86 Remote Con
 
 ## Install on a Cerbo GX
 
-Use the [GUI-v2 Mod Manager](https://github.com/Sarah-1331/Gui_v2-Mod-Manager) to select the matching AC, sensors, or combined package automatically. Manual downloads are available from the [releases page](https://github.com/Sarah-1331/Gui_v2-Remote-Console/releases).
-2. Copy the archive to `/data/remote-console-gui-v2.tar.gz` on the Cerbo (for example, using SCP).
-3. Run the following as root over SSH:
+The recommended method is the [GUI-v2 Mod Manager](https://github.com/Sarah-1331/Gui_v2-Mod-Manager). It detects the Venus OS version and selects the correct Remote Console package based on the local modules installed:
 
-```sh
-set -eu
+- **AC only:** `remote-console-gui-v2-ac-ttyS4-v386.tar.gz`
+- **Sensors only:** `remote-console-gui-v2-sensors-ttyS4-v386.tar.gz`
+- **AC and Sensors:** `remote-console-gui-v2-all-ttyS4-v386.tar.gz`
 
-# Refuse to install on an unverified Venus OS version.
-grep -q '20261022164917' /opt/victronenergy/version
+The Mod Manager validates the downloaded archive, gzip stream and WASM SHA-256 checksum before replacing the Remote Console package. It preserves the original package under `/data/gui-v2-mod-manager/original` and restarts `/service/vrmlogger`. The local touchscreen GUI under `/opt/victronenergy/gui-v2` is not modified by this integration.
 
-TARGET=/var/www/venus/gui-v2
-STAGE=/data/gui-v2-remote-console-stage
-BACKUP="/var/www/venus/gui-v2.backup-$(date +%Y%m%d-%H%M%S)"
+Manual downloads are available from the [releases page](https://github.com/Sarah-1331/Gui_v2-Remote-Console/releases). Always select the asset matching both your Venus OS series and desired feature set.
 
-# Extract and validate the package before replacing the live directory.
-rm -rf "$STAGE"
-mkdir -p "$STAGE"
-tar -xzf /data/remote-console-gui-v2.tar.gz -C "$STAGE"
-test -s "$STAGE/venus-gui-v2.wasm.gz"
-test -s "$STAGE/venus-gui-v2.wasm.sha256"
-gzip -t "$STAGE/venus-gui-v2.wasm.gz"
-
-# Validate the uncompressed WASM against the checksum shipped in the package.
-(
-    cd "$STAGE"
-    gzip -dc venus-gui-v2.wasm.gz > venus-gui-v2.wasm
-    sha256sum -c venus-gui-v2.wasm.sha256
-    rm -f venus-gui-v2.wasm
-)
-
-# Keep the existing installation as a rollback copy.
-mv "$TARGET" "$BACKUP"
-mv "$STAGE" "$TARGET"
-
-# Ask the Remote Console file monitor to reload the package.
-svc -t /service/vrmlogger
-
-echo "Installed. Previous GUI-v2 saved at: $BACKUP"
-```
-
-After installation, reload the Remote Console in your browser. The local Cerbo touchscreen GUI is not changed.
-
-### Rollback
-
-If you need to restore the previous Remote Console package, replace the live directory with the backup created during installation, then restart the file monitor:
-
-```sh
-mv /var/www/venus/gui-v2 /var/www/venus/gui-v2.failed
-mv /var/www/venus/gui-v2.backup-YYYYMMDD-HHMMSS /var/www/venus/gui-v2
-svc -t /service/vrmlogger
-```
-
-Replace the backup directory name with the exact path printed by the installer.
+After installation, reload the Remote Console in your browser.
 
 ## Build
 
-GitHub Actions checks out the pinned Victron GUI-v2 source, applies the project patches, enables QML cache compilation for runtime validation, builds the WebAssembly package, checks the compressed WASM and its SHA-256 checksum, and publishes a release archive.
+GitHub Actions builds three independently validated feature packages for each supported Venus OS series: AC only, sensors only, and both together. The selected QML patches are compiled into the WebAssembly package, then the compressed WASM and SHA-256 checksum are validated before a version-specific release is published.
 
-Upstream source is pinned to Victron GUI-v2 commit `cd8d73475f503699e6e86f6da2fc25181fa282b5`.
+The Venus OS 3.86 build uses Victron GUI-v2 commit `5e17427023354b85d12601ae77408f93e0bc0166`.
