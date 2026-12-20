@@ -249,9 +249,9 @@ def patch_statusbar(path: Path, mode: str) -> None:
 \t\topacity: !breadcrumbs.visible ? 1 : 0
 \t\tBehavior on opacity { enabled: Global.animationEnabled
 \t\t\tOpacityAnimator { duration: Theme.animation_page_idleOpacity_duration } }
-\t\tVeQuickItem { id: internalTemp; uid: "dbus/com.victronenergy.temperature.adc_builtin_temp_3/Temperature" }
-\t\tVeQuickItem { id: externalTemp; uid: "dbus/com.victronenergy.temperature.adc_builtin_temp_2/Temperature" }
-\t\tVeQuickItem { id: fridgeTemp; uid: "dbus/com.victronenergy.temperature.adc_builtin_temp_1/Temperature" }
+\t\tVeQuickItem { id: internalTemp; uid: "mqtt/temperature/20/Temperature" }
+\t\tVeQuickItem { id: externalTemp; uid: "mqtt/temperature/21/Temperature" }
+\t\tVeQuickItem { id: fridgeTemp; uid: "mqtt/temperature/22/Temperature" }
 \t\tVeQuickItem { id: hotWaterTemp; uid: "dbus/com.victronenergy.temperature.adc_builtin_temp_0/Temperature" }
 \t\tVeQuickItem { id: waterRemaining; uid: "dbus/com.victronenergy.tank.mopeka_df4fd70d0f62/Remaining" }
 \t\tVeQuickItem { id: themeMode; uid: "dbus/com.victronenergy.settings/Settings/Gui/ColorScheme" }
