@@ -11,6 +11,6 @@
   "build": {
     "upstream_repository": "https://github.com/victronenergy/gui-v2",
     "upstream_commit": "5e17427023354b85d12601ae77408f93e0bc0166",
-    "channel": "rolling test release; always points to latest successful test/current-development build"
+    "channel": "rolling test release; always points to the latest successful build from the test branch"
   }
 }
