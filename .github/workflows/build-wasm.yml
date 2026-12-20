@@ -1,4 +1,4 @@
-name: Remote Console WASM build # AC widget ttyS4 test
+name: Remote Console WASM build
 
 on:
   workflow_dispatch:
@@ -17,15 +17,23 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - venus_series: v385
+            upstream_commit: cd8d73475f503699e6e86f6da2fc25181fa282b5
+          - venus_series: v386
+            upstream_commit: 5e17427023354b85d12601ae77408f93e0bc0166
     steps:
       - name: Checkout companion repository
         uses: actions/checkout@v4
 
-      - name: Checkout Venus OS v3.85-era Victron GUI-v2 source
+      - name: Checkout Victron GUI-v2 source for ${{ matrix.venus_series }}
         uses: actions/checkout@v4
         with:
           repository: victronenergy/gui-v2
-          ref: cd8d73475f503699e6e86f6da2fc25181fa282b5
+          ref: ${{ matrix.upstream_commit }}
           path: upstream/gui-v2
           submodules: recursive
 
@@ -33,18 +41,18 @@ jobs:
         working-directory: upstream/gui-v2
         run: bash scripts/build-wasm-install-requirements.sh
 
-      - name: Validate AC widget patch compatibility
+      - name: Validate Remote Console patch compatibility
         run: |
-          python3 mods/ac-widget-enhancements/apply.py \
-            --source upstream/gui-v2 \
-            --expected-commit cd8d73475f503699e6e86f6da2fc25181fa282b5 \
+          python3 mods/ac-widget-enhancements/apply.py \\
+            --source upstream/gui-v2 \\
+            --expected-commit ${{ matrix.upstream_commit }} \\
             --check-only
 
-      - name: Apply Remote Console AC widget enhancements
+      - name: Apply Remote Console enhancements
         run: |
-          python3 mods/ac-widget-enhancements/apply.py \
-            --source upstream/gui-v2 \
-            --expected-commit cd8d73475f503699e6e86f6da2fc25181fa282b5
+          python3 mods/ac-widget-enhancements/apply.py \\
+            --source upstream/gui-v2 \\
+            --expected-commit ${{ matrix.upstream_commit }}
 
       - name: Enable QML cache compilation for runtime validation
         working-directory: upstream/gui-v2
@@ -83,26 +91,27 @@ jobs:
           gzip -dc "$package/venus-gui-v2.wasm.gz" > "$checksum_dir/venus-gui-v2.wasm"
           cp "$package/venus-gui-v2.wasm.sha256" "$checksum_dir/"
           (cd "$checksum_dir" && sha256sum -c venus-gui-v2.wasm.sha256)
-          echo "Complete AC-enhanced Remote Console package validated."
+          echo "Complete Remote Console package validated for ${{ matrix.venus_series }}."
 
       - name: Package Remote Console release
         run: |
-          tar -czf remote-console-gui-v2-ac-widgets-ttyS4-v385.tar.gz \
-            -C upstream/gui-v2/build-wasm_files_to_copy/wasm .
+          archive="remote-console-gui-v2-ac-widgets-ttyS4-${{ matrix.venus_series }}.tar.gz"
+          tar -czf "$archive" -C upstream/gui-v2/build-wasm_files_to_copy/wasm .
+          echo "ARCHIVE=$archive" >> "$GITHUB_ENV"
 
       - name: Upload Remote Console build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: remote-console-gui-v2-ac-widgets-ttyS4-v385
-          path: remote-console-gui-v2-ac-widgets-ttyS4-v385.tar.gz
+          name: remote-console-gui-v2-ac-widgets-ttyS4-${{ matrix.venus_series }}
+          path: remote-console-gui-v2-ac-widgets-ttyS4-${{ matrix.venus_series }}.tar.gz
           if-no-files-found: error
           retention-days: 14
 
       - name: Publish installable Remote Console release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ac-widgets-${{ github.sha }}
-          name: GUI-v2 Remote Console AC widgets (${{ github.sha }})
-          files: remote-console-gui-v2-ac-widgets-ttyS4-v385.tar.gz
+          tag_name: ac-widgets-${{ matrix.venus_series }}-${{ github.sha }}
+          name: GUI-v2 Remote Console AC widgets ${{ matrix.venus_series }} (${{ github.sha }})
+          files: remote-console-gui-v2-ac-widgets-ttyS4-${{ matrix.venus_series }}.tar.gz
           generate_release_notes: false
-          make_latest: true
+          make_latest: false
