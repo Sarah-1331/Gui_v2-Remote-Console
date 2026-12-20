@@ -54,7 +54,7 @@ jobs:
         run: |
           set -euo pipefail
           git diff --exit-code -- scripts/build-wasm.sh CMakeLists.txt
-          grep -Eq '^option\\(NO_CACHEGEN .* ON\\)' CMakeLists.txt
+          grep -Eq '^option\(NO_CACHEGEN .* ON\)' CMakeLists.txt
           changed_files="$(git diff --name-only)"
           test "$changed_files" = "components/StatusBar_Landscape.qml"
           echo "Verified: upstream build scripts unchanged; only the intended status-bar QML file is modified."
