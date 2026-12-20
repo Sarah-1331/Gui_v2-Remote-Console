@@ -21,8 +21,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - venus_series: v385
-            upstream_commit: cd8d73475f503699e6e86f6da2fc25181fa282b5
           - venus_series: v386
             upstream_commit: 5e17427023354b85d12601ae77408f93e0bc0166
     steps:
