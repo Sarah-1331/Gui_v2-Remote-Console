@@ -62,8 +62,7 @@ jobs:
           python3 mods/ac-widget-enhancements/apply.py \
             --source upstream/gui-v2 \
             --expected-commit ${{ matrix.upstream_commit }} \
-            ${{ matrix.feature_args }} \
-
+            ${{ matrix.feature_args }}
 
       - name: Enable QML cache compilation for runtime validation
         working-directory: upstream/gui-v2
