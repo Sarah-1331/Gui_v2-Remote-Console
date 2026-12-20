@@ -1,0 +1,117 @@
+name: Build stock Venus OS 3.86 Remote Console
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - test/stock-v386
+    paths:
+      - '.github/workflows/build-stock-v386.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: remote-console-v386-stock
+  cancel-in-progress: true
+
+jobs:
+  build-stock:
+    name: Build unmodified Victron GUI-v2 (Venus OS 3.86)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout companion repository (build definition only)
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned upstream Victron GUI-v2 source
+        uses: actions/checkout@v4
+        with:
+          repository: victronenergy/gui-v2
+          ref: 5e17427023354b85d12601ae77408f93e0bc0166
+          path: upstream/gui-v2
+          submodules: recursive
+
+      - name: Verify exact upstream revision and clean source
+        working-directory: upstream/gui-v2
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse HEAD)"
+          expected="5e17427023354b85d12601ae77408f93e0bc0166"
+          test "$actual" = "$expected"
+          test -z "$(git status --porcelain)"
+          echo "Building stock GUI-v2 commit: $actual"
+
+      - name: Install upstream WebAssembly build requirements
+        working-directory: upstream/gui-v2
+        run: bash scripts/build-wasm-install-requirements.sh
+
+      - name: Build stock upstream WebAssembly package
+        working-directory: upstream/gui-v2
+        run: bash scripts/build-wasm.sh
+
+      - name: Validate stock web package and embedded WASM checksum
+        run: |
+          set -euo pipefail
+          package="upstream/gui-v2/build-wasm_files_to_copy/wasm"
+          test -s "$package/index.html"
+          test -s "$package/venus-gui-v2.js"
+          test -s "$package/qtloader.js"
+          test -s "$package/venus-gui-v2.wasm.gz"
+          test -s "$package/venus-gui-v2.wasm.size"
+          test -s "$package/venus-gui-v2.wasm.sha256"
+          test -d "$package/icons"
+          checksum_dir="$(mktemp -d)"
+          trap 'rm -rf "$checksum_dir"' EXIT
+          gzip -t "$package/venus-gui-v2.wasm.gz"
+          gzip -dc "$package/venus-gui-v2.wasm.gz" > "$checksum_dir/venus-gui-v2.wasm"
+          cp "$package/venus-gui-v2.wasm.sha256" "$checksum_dir/"
+          (cd "$checksum_dir" && sha256sum -c venus-gui-v2.wasm.sha256)
+          echo "Stock Venus OS 3.86 package passed archive-content checks."
+
+      - name: Create stock package archive
+        run: |
+          set -euo pipefail
+          tar -czf remote-console-v386-stock.tar.gz \
+            -C upstream/gui-v2/build-wasm_files_to_copy/wasm .
+          gzip -t remote-console-v386-stock.tar.gz
+          sha256sum remote-console-v386-stock.tar.gz | tee remote-console-v386-stock.tar.gz.sha256
+
+      - name: Record build provenance
+        run: |
+          {
+            echo "Package: remote-console-v386-stock.tar.gz"
+            echo "Firmware target: Venus OS 3.86"
+            echo "Source repository: https://github.com/victronenergy/gui-v2"
+            echo "Source commit: 5e17427023354b85d12601ae77408f93e0bc0166"
+            echo "Build type: unmodified upstream stock"
+            echo "Enhancement patches: none"
+            echo "QML build scripts modified: no"
+            echo "Archive SHA-256:"
+            sha256sum remote-console-v386-stock.tar.gz
+          } > STOCK-BUILD-INFO.txt
+          cat STOCK-BUILD-INFO.txt
+
+      - name: Upload stock build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: remote-console-v386-stock
+          path: |
+            remote-console-v386-stock.tar.gz
+            remote-console-v386-stock.tar.gz.sha256
+            STOCK-BUILD-INFO.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish stable stock release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: venus-os-v3.86-stock-${{ github.sha }}
+          name: Venus OS 3.86 Stock Remote Console (${{ github.sha }})
+          files: |
+            remote-console-v386-stock.tar.gz
+            remote-console-v386-stock.tar.gz.sha256
+            STOCK-BUILD-INFO.txt
+          generate_release_notes: false
+          make_latest: false
