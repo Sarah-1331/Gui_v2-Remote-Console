@@ -34,20 +34,20 @@ jobs:
         working-directory: upstream/gui-v2
         run: bash scripts/build-wasm-install-requirements.sh
 
-      - name: Validate AC Input and AC Loads enhancements only
+      - name: Validate Live Sensor Status Bar enhancement only
         run: |
           python3 patches/remote-console/apply.py \
             --source upstream/gui-v2 \
             --expected-commit 5e17427023354b85d12601ae77408f93e0bc0166 \
-            --feature ac \
+            --feature sensors \
             --check-only
 
-      - name: Apply AC Input and AC Loads enhancements only
+      - name: Apply Live Sensor Status Bar enhancement only
         run: |
           python3 patches/remote-console/apply.py \
             --source upstream/gui-v2 \
             --expected-commit 5e17427023354b85d12601ae77408f93e0bc0166 \
-            --feature ac
+            --feature sensors
 
       - name: Enable QML cache compilation for runtime validation
         working-directory: upstream/gui-v2
