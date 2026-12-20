@@ -293,7 +293,14 @@ def main() -> int:
     parser.add_argument("--source", required=True, type=Path)
     parser.add_argument("--expected-commit", default=UPSTREAM_COMMIT)
     parser.add_argument("--check-only", action="store_true")
+    parser.add_argument(
+        "--feature",
+        action="append",
+        choices=("ac", "sensors"),
+        help="Feature to patch (repeatable); defaults to both features",
+    )
     args = parser.parse_args()
+    features = set(args.feature or ("ac", "sensors"))
 
     source = args.source.resolve()
     try:
@@ -311,30 +318,42 @@ def main() -> int:
     input_path = source / "components/widgets/AcInputWidget.qml"
     loads_path = source / "components/widgets/AcLoadsWidget.qml"
     statusbar_path = source / "components/StatusBar_Landscape.qml"
-    for path in (input_path, loads_path, statusbar_path):
+    required_paths = []
+    if "ac" in features:
+        required_paths.extend((input_path, loads_path))
+    if "sensors" in features:
+        required_paths.append(statusbar_path)
+    for path in required_paths:
         if not path.is_file():
-            print(f"ERROR: missing upstream widget: {path}", file=sys.stderr)
+            print(f"ERROR: missing upstream component: {path}", file=sys.stderr)
             return 2
 
     try:
-        # Validate both files before changing either one.
-        patch_input(input_path, "check")
-        patch_loads(loads_path, "check")
-        patch_statusbar(statusbar_path, "check")
+        # Validate every selected feature before changing any source file.
+        if "ac" in features:
+            patch_input(input_path, "check")
+            patch_loads(loads_path, "check")
+        if "sensors" in features:
+            patch_statusbar(statusbar_path, "check")
         if args.check_only:
             print(f"Upstream revision verified: {actual}")
-            print("Both widgets use the official Global.system.veBus service UID, which converts to MQTT automatically in Remote Console")
+            print("Selected features validated: " + ", ".join(sorted(features)))
             return 0
-        patch_input(input_path, "apply")
-        patch_loads(loads_path, "apply")
-        patch_statusbar(statusbar_path, "apply")
+        if "ac" in features:
+            patch_input(input_path, "apply")
+            patch_loads(loads_path, "apply")
+        if "sensors" in features:
+            patch_statusbar(statusbar_path, "apply")
     except (OSError, ValueError) as exc:
-        print(f"ERROR: AC widget patch failed: {exc}", file=sys.stderr)
+        print(f"ERROR: Remote Console feature patch failed: {exc}", file=sys.stderr)
         return 2
 
     print(f"Upstream revision verified: {actual}")
-    print("AC Input: Global.system.veBus service UID /Ac/ActiveIn/L1 (backend-aware)")
-    print("AC Loads: Global.system.veBus service UID /Ac/Out/L1 (backend-aware)")
+    if "ac" in features:
+        print("AC Input: Global.system.veBus service UID /Ac/ActiveIn/L1 (backend-aware)")
+        print("AC Loads: Global.system.veBus service UID /Ac/Out/L1 (backend-aware)")
+    if "sensors" in features:
+        print("Live Sensor Status Bar: selected and applied")
     return 0
 
 
