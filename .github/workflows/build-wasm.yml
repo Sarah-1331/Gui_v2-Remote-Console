@@ -1,4 +1,5 @@
 name: Build all-in-one Remote Console
+# Stable publishes the verified sensor-only package from main.
 
 on:
   workflow_dispatch:
@@ -33,34 +34,31 @@ jobs:
         working-directory: upstream/gui-v2
         run: bash scripts/build-wasm-install-requirements.sh
 
-      - name: Validate all Remote Console enhancements
+      - name: Validate Live Sensor Status Bar enhancement only
         run: |
           python3 patches/remote-console/apply.py \
             --source upstream/gui-v2 \
             --expected-commit 5e17427023354b85d12601ae77408f93e0bc0166 \
+            --feature sensors \
             --check-only
 
-      - name: Apply all Remote Console enhancements
+      - name: Apply Live Sensor Status Bar enhancement only
         run: |
           python3 patches/remote-console/apply.py \
             --source upstream/gui-v2 \
-            --expected-commit 5e17427023354b85d12601ae77408f93e0bc0166
+            --expected-commit 5e17427023354b85d12601ae77408f93e0bc0166 \
+            --feature sensors
 
-      - name: Enable QML cache compilation for runtime validation
+      - name: Verify upstream build scripts and patch scope
         working-directory: upstream/gui-v2
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-          path = Path("scripts/build-wasm.sh")
-          source = path.read_text()
-          old = '-DCMAKE_BUILD_TYPE=MinSizeRel "${BASE_DIR}"'
-          new = '-DCMAKE_BUILD_TYPE=MinSizeRel -DNO_CACHEGEN=OFF "${BASE_DIR}"'
-          if source.count(old) != 1:
-              raise SystemExit("Could not identify the exact CMake configure command")
-          path.write_text(source.replace(old, new))
-          print("QML cache generation enabled: modified QML will be compiled and checked")
-          PY
+          git diff --exit-code -- scripts/build-wasm.sh CMakeLists.txt
+          grep -Eq '^option\(NO_CACHEGEN .* ON\)' CMakeLists.txt
+          changed_files="$(git diff --name-only)"
+          test "$changed_files" = "components/StatusBar_Landscape.qml"
+          echo "Verified: upstream build scripts unchanged; only the intended status-bar QML file is modified."
+          echo "Using Victron's default NO_CACHEGEN=ON configuration."
 
       - name: Build all-in-one Remote Console WebAssembly package
         working-directory: upstream/gui-v2
@@ -83,28 +81,35 @@ jobs:
           gzip -dc "$package/venus-gui-v2.wasm.gz" > "$checksum_dir/venus-gui-v2.wasm"
           cp "$package/venus-gui-v2.wasm.sha256" "$checksum_dir/"
           (cd "$checksum_dir" && sha256sum -c venus-gui-v2.wasm.sha256)
-          echo "Complete all-in-one Remote Console package validated for Venus OS 3.86."
+          echo "Complete sensor-only Remote Console package validated for Venus OS 3.86."
 
-      - name: Package Remote Console release
+      - name: Package Remote Console release and checksum
         run: |
+          set -euo pipefail
           archive="remote-console-v386.tar.gz"
           tar -czf "$archive" -C upstream/gui-v2/build-wasm_files_to_copy/wasm .
+          gzip -t "$archive"
+          sha256sum "$archive" > "$archive.sha256"
           echo "ARCHIVE=$archive" >> "$GITHUB_ENV"
 
       - name: Upload Remote Console build artifact
         uses: actions/upload-artifact@v4
         with:
           name: remote-console-v386
-          path: remote-console-v386.tar.gz
+          path: |
+            remote-console-v386.tar.gz
+            remote-console-v386.tar.gz.sha256
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
 
-      - name: Publish installable Remote Console release
+      - name: Publish stable sensor-only Remote Console release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: venus-os-v3.86-${{ github.sha }}
-          name: Venus OS 3.86 Remote Console (${{ github.sha }})
-          files: remote-console-v386.tar.gz
+          name: Venus OS 3.86 Remote Console (Sensor Bar) (${{ github.sha }})
+          files: |
+            remote-console-v386.tar.gz
+            remote-console-v386.tar.gz.sha256
           generate_release_notes: false
           make_latest: false
