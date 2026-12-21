@@ -1,70 +1,42 @@
 # GUI-v2 Remote Console
 
-A single all-in-one WebAssembly build of Victron GUI-v2 for each supported Venus OS release. Each firmware version receives one complete package containing the AC widget enhancements and live sensor status row. There are no separate AC-only or Sensors-only Remote Console packages.
+This repository builds and distributes our Remote Console GUI-v2 modifications for Venus OS. It is separate from the local Cerbo touchscreen GUI and from the GUI-v2 Mod Manager.
 
-## Included enhancements
+## Release channels
 
-- AC Input: active VE.Bus service `/Ac/ActiveIn/L1/V`, `/Ac/ActiveIn/L1/I` and `/Ac/ActiveIn/L1/F`.
-- AC Loads: active VE.Bus service `/Ac/Out/L1/V`, `/Ac/Out/L1/I` and `/Ac/Out/L1/F`.
-- Status bar sensors: internal temperature, external temperature, fridge temperature and tank level.
-- Tank level is displayed in litres.
-- Sensor icons are embedded in QML and follow the active GUI colour scheme.
-- Stock GUI-v2 widgets and Remote Console functionality are retained.
-- This project changes the Remote Console web/WASM package only. It does not modify the Cerbo's local touchscreen GUI and remains separate from the Mod Manager repository.
+There are exactly two working branches:
 
-## Version support and package discovery
-
-The root `versions.json` file is the authoritative index of supported Venus OS versions. Each version folder contains its own `manifest.json`, which records:
-
-- Exact Venus OS firmware version.
-- Package availability.
-- GitHub Release download URL and archive filename.
-- SHA-256 checksum.
-- Pinned upstream Victron GUI-v2 commit, where recorded.
-
-Current supported packages:
-
-| Venus OS | Status | Package |
+| Mod Manager selection | Branch | Purpose |
 |---|---|---|
-| 3.85 | Available | Existing verified release retained |
-| 3.86 | Available | Latest all-in-one release: [venus-os-v3.86-7aa1bf3c](https://github.com/Sarah-1331/Gui_v2-Remote-Console/releases/tag/venus-os-v3.86-7aa1bf3c920dc423a13728875f31ea2ad170203c) |
+| Stable | `main` | Latest tested and explicitly approved release |
+| Test | `test` | Current development build; may contain untested changes |
 
-The existing 3.85 release asset and checksum have been retained unchanged. The 3.86 manifest now points to the latest all-in-one release asset and its SHA-256 digest. The original upstream commit for the legacy 3.85 package was not recorded in the Mod Manager configuration, so its manifest deliberately leaves that field unset rather than guessing.
+The Mod Manager always reads the selected branch. It detects the Cerbo's Venus OS firmware version and uses the matching entry in `versions.json` and that firmware folder's manifest. The branch chooses Stable or Test; firmware detection chooses the matching package. Routine promotions do not require Mod Manager changes.
 
-To add support for a future Venus OS release, add a folder named `Venus OS X.YY`, add its manifest, publish the matching all-in-one archive as a GitHub Release asset, and add the folder's manifest path to `versions.json`. Mod Manager reads this index and selects the exact matching firmware version; it does not need a new hard-coded case for each release.
+## Promotion workflow
 
-Large package archives are hosted as GitHub Release assets rather than committed into Git history. The version folders hold the small metadata files used for discovery and validation.
+1. At the start of a development cycle, `test` is an exact copy of `main`.
+2. Development and test builds happen on `test` only.
+3. Nothing is promoted until the user explicitly confirms that the Test build works.
+4. On approval, the confirmed Test source is promoted to `main` and built as a stable release.
+5. The Stable manifest points to that build's permanent, commit-specific GitHub Release asset and checksum. It never points to the rolling Test download.
+6. After the stable package and manifest are published, `test` is reset to an exact copy of `main`, ready for the next development cycle.
 
-## Install on a Cerbo GX
+Do not merge unapproved work into `main`. Do not allow later Test builds to change a Stable package.
 
-Install through the [GUI-v2 Mod Manager](https://github.com/Sarah-1331/Gui_v2-Mod-Manager). Overlay-fs is mandatory; there is no direct-write installation mode.
+## Firmware packages
 
-The Mod Manager installs overlay-fs automatically from the separate [Sarah-1331 overlay-fs repository](https://github.com/Sarah-1331/venus-os_overlay-fs) if it is not present. It registers `/var/www/venus` independently of the local GUI and systemcalc overlays, enables overlay-fs, and verifies active mount coverage before changing any Remote Console files. If installation, mounting or verification fails, it stops rather than writing to the underlying Venus OS filesystem.
+The root `versions.json` maps each supported Venus OS version to its own manifest. A firmware version is available only when its manifest identifies a verified package and checksum.
 
-After verification, the Mod Manager detects the installed Venus OS version, reads `versions.json`, validates the matching manifest, downloads the release asset and checks its SHA-256. It safely validates the archive, backs up the original Remote Console files under `/data/gui-v2-mod-manager/remote-console/original`, and copies the package into the existing `/var/www/venus/gui-v2` directory in place. It never renames, removes or replaces the overlay mountpoint or its `gui-v2` child directory.
+- Venus OS 3.85 remains unavailable on the Stable channel until its package is separately verified for this release process.
+- Venus OS 3.86 is built from the pinned Victron GUI-v2 source commit recorded in its manifest. The approved package contains the Live Sensor Status Bar and AC Input/AC Loads widget enhancements.
 
-Removal restores original files in place and removes only package-added files and this Mod Manager's overlay registration. Other applications' registrations and shared overlay data are preserved. The local touchscreen GUI under `/opt/victronenergy/gui-v2` is managed separately and is not replaced by this Remote Console package.
+Each firmware folder has its own manifest and matching package. Do not assume a package built for one Venus OS version is suitable for another.
 
-Manual downloads are available from the [releases page](https://github.com/Sarah-1331/Gui_v2-Remote-Console/releases), but a manual archive download is not an installation procedure; use the Mod Manager so overlay and safety checks are performed.
+## Installation and removal
 
-## Repository layout
-
-```
-versions.json
-Venus OS 3.85/
-  manifest.json
-Venus OS 3.86/
-  manifest.json
-patches/
-  remote-console/
-    apply.py
-.github/
-  workflows/
-    build-wasm.yml
-```
+Install through the [GUI-v2 Mod Manager](https://github.com/Sarah-1331/Gui_v2-Mod-Manager). It validates the selected branch's manifest, downloads the firmware-matched archive, checks its SHA-256, and installs through overlay-fs. Removal restores the original Remote Console files and removes only this Mod Manager's overlay changes and registration.
 
 ## Build
 
-The GitHub Actions workflow currently builds the all-in-one Venus OS 3.86 package from the pinned Victron GUI-v2 commit `5e17427023354b85d12601ae77408f93e0bc0166`. It validates the expected upstream source, applies both enhancement groups, enables QML cache compilation, builds the WebAssembly package, and validates the gzip stream and embedded WASM SHA-256.
-
-A new firmware version must not be marked available until its upstream commit has been pinned and the resulting package has passed the build and archive checks.
+The GitHub Actions workflow builds the pinned Victron GUI-v2 source for Venus OS 3.86, validates the expected patch scope, builds the WebAssembly package, and checks the archive and embedded WASM checksum. Main publishes a permanent commit-specific Stable release; Test publishes the rolling development release.

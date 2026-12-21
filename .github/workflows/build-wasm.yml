@@ -1,5 +1,5 @@
 name: Build all-in-one Remote Console
-# Stable packages publish from main; rolling development packages publish from test.
+# Main publishes approved, immutable Stable packages. Test publishes the rolling development package.
 
 on:
   workflow_dispatch:
@@ -60,10 +60,10 @@ jobs:
           printf '%s\n' "$changed_files" | grep -Fxq "components/StatusBar_Landscape.qml"
           printf '%s\n' "$changed_files" | grep -Fxq "components/widgets/AcInputWidget.qml"
           printf '%s\n' "$changed_files" | grep -Fxq "components/widgets/AcLoadsWidget.qml"
-          echo "Verified: upstream build scripts unchanged; only the intended AC Input, AC Loads and status-bar QML files are modified."
+          echo "Verified: only the intended AC Input, AC Loads and status-bar QML files are modified."
           echo "Using Victron's default NO_CACHEGEN=ON configuration."
 
-      - name: Build all-in-one Remote Console WebAssembly package
+      - name: Build Remote Console WebAssembly package
         working-directory: upstream/gui-v2
         run: bash scripts/build-wasm.sh
 
@@ -84,13 +84,14 @@ jobs:
           gzip -dc "$package/venus-gui-v2.wasm.gz" > "$checksum_dir/venus-gui-v2.wasm"
           cp "$package/venus-gui-v2.wasm.sha256" "$checksum_dir/"
           (cd "$checksum_dir" && sha256sum -c venus-gui-v2.wasm.sha256)
-          echo "Complete all-in-one Remote Console package validated for Venus OS 3.86."
+          echo "Complete AC+sensor Remote Console package validated for Venus OS 3.86."
 
       - name: Package Remote Console release and checksum
         run: |
           set -euo pipefail
           archive="remote-console-v386.tar.gz"
           tar -czf "$archive" -C upstream/gui-v2/build-wasm_files_to_copy/wasm .
+          gzip -t "$archive"
           sha256sum "$archive" > "$archive.sha256"
           echo "ARCHIVE=$archive" >> "$GITHUB_ENV"
 
@@ -98,11 +99,13 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: remote-console-v386
-          path: remote-console-v386.tar.gz
+          path: |
+            remote-console-v386.tar.gz
+            remote-console-v386.tar.gz.sha256
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
 
-      - name: Publish rolling test package
+      - name: Publish rolling Test package
         if: github.ref == 'refs/heads/test'
         uses: softprops/action-gh-release@v2
         with:
@@ -116,12 +119,14 @@ jobs:
           generate_release_notes: false
           make_latest: false
 
-      - name: Publish stable stock Remote Console release
+      - name: Publish immutable Stable package
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: venus-os-v3.86-${{ github.sha }}
-          name: Venus OS 3.86 Remote Console (${{ github.sha }})
-          files: remote-console-v386.tar.gz
+          name: Venus OS 3.86 Remote Console Stable (${{ github.sha }})
+          files: |
+            remote-console-v386.tar.gz
+            remote-console-v386.tar.gz.sha256
           generate_release_notes: false
           make_latest: false
