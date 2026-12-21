@@ -11,7 +11,7 @@ There are exactly two working branches:
 | Stable | `main` | Latest tested and explicitly approved release |
 | Test | `test` | Current development build; may contain untested changes |
 
-The Mod Manager always reads the selected branch. It detects the Cerbo's Venus OS firmware version and uses the matching entry in `versions.json` and that firmware folder's manifest. The branch chooses Stable or Test; firmware detection chooses the matching package. Routine promotions do not require Mod Manager changes.
+The Mod Manager always reads the selected branch. It detects the Cerbo's Venus OS firmware version and uses the matching firmware-family or firmware-specific entry in `versions.json` and its manifest. The branch chooses Stable or Test; firmware detection chooses the matching package. Routine promotions do not require Mod Manager changes.
 
 ## Current Test build
 
@@ -35,12 +35,14 @@ Do not merge unapproved work into `main`. Do not allow later Test builds to chan
 
 ## Firmware packages
 
-The root `versions.json` maps each supported Venus OS version to its own manifest. A firmware version is available only when its manifest identifies a verified package and checksum.
+The root `versions.json` maps firmware families to shared manifests and can map individual firmware versions to their own manifests when they require different modifications.
 
-- Venus OS 3.85 remains unavailable until its package is separately verified for this release process.
-- Venus OS 3.86 is built from the pinned Victron GUI-v2 source commit recorded in its manifest. The approved package contains the Live Sensor Status Bar and AC Input/AC Loads widget enhancements.
+- `Venus OS 3.8x/` contains the shared package for Venus OS 3.85 and 3.86. Both versions are listed as confirmed compatible.
+- Firmware versions not in the compatible list are reported as **untested**. Untested firmware remains installable so it can be tested; it is added to the compatible list only after successful confirmation.
+- A firmware version that needs different modifications can receive its own folder and manifest, with an exact-version entry in `versions.json`.
+- Only versions explicitly listed as incompatible are blocked from installation.
 
-Each firmware folder has its own manifest and matching package. Do not assume a package built for one Venus OS version is suitable for another.
+The 3.8x package is built from the existing pinned GUI-v2 source and contains the Live Sensor Status Bar and AC Input/AC Loads widget enhancements.
 
 ## Installation and removal
 
