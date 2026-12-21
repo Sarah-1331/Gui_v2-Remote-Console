@@ -56,7 +56,10 @@ jobs:
           git diff --exit-code -- scripts/build-wasm.sh CMakeLists.txt
           grep -Eq '^option\(NO_CACHEGEN .* ON\)' CMakeLists.txt
           changed_files="$(git diff --name-only)"
-          test "$changed_files" = "components/StatusBar_Landscape.qml\ncomponents/widgets/AcInputWidget.qml\ncomponents/widgets/AcLoadsWidget.qml"
+          test "$(printf '%s\n' "$changed_files" | wc -l)" -eq 3
+          printf '%s\n' "$changed_files" | grep -Fxq "components/StatusBar_Landscape.qml"
+          printf '%s\n' "$changed_files" | grep -Fxq "components/widgets/AcInputWidget.qml"
+          printf '%s\n' "$changed_files" | grep -Fxq "components/widgets/AcLoadsWidget.qml"
           echo "Verified: upstream build scripts unchanged; only the intended AC Input, AC Loads and status-bar QML files are modified."
           echo "Using Victron's default NO_CACHEGEN=ON configuration."
 
