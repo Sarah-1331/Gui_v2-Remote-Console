@@ -9,7 +9,7 @@ on:
       - '.github/workflows/build-wasm.yml'
 
 concurrency:
-  group: remote-console-wasm
+  group: remote-console-wasm-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
