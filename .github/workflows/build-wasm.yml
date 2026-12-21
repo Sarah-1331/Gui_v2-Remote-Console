@@ -34,20 +34,20 @@ jobs:
         working-directory: upstream/gui-v2
         run: bash scripts/build-wasm-install-requirements.sh
 
-      - name: Validate Live Sensor Status Bar enhancement only
+      - name: Validate AC widgets and Live Sensor Status Bar enhancements
         run: |
           python3 patches/remote-console/apply.py \
             --source upstream/gui-v2 \
             --expected-commit 5e17427023354b85d12601ae77408f93e0bc0166 \
-            --feature sensors \
+            --feature ac --feature sensors \
             --check-only
 
-      - name: Apply Live Sensor Status Bar enhancement only
+      - name: Apply AC widgets and Live Sensor Status Bar enhancements
         run: |
           python3 patches/remote-console/apply.py \
             --source upstream/gui-v2 \
             --expected-commit 5e17427023354b85d12601ae77408f93e0bc0166 \
-            --feature sensors
+            --feature ac --feature sensors
 
       - name: Verify upstream build scripts and patch scope
         working-directory: upstream/gui-v2
@@ -56,8 +56,8 @@ jobs:
           git diff --exit-code -- scripts/build-wasm.sh CMakeLists.txt
           grep -Eq '^option\(NO_CACHEGEN .* ON\)' CMakeLists.txt
           changed_files="$(git diff --name-only)"
-          test "$changed_files" = "components/StatusBar_Landscape.qml"
-          echo "Verified: upstream build scripts unchanged; only the intended status-bar QML file is modified."
+          test "$changed_files" = "components/StatusBar_Landscape.qml\ncomponents/widgets/AcInputWidget.qml\ncomponents/widgets/AcLoadsWidget.qml"
+          echo "Verified: upstream build scripts unchanged; only the intended AC Input, AC Loads and status-bar QML files are modified."
           echo "Using Victron's default NO_CACHEGEN=ON configuration."
 
       - name: Build all-in-one Remote Console WebAssembly package
