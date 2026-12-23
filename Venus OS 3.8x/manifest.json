@@ -9,9 +9,9 @@
   "incompatible_firmware_versions": [],
   "status": "available",
   "package": {
-    "url": "https://github.com/Sarah-1331/Gui_v2-Remote-Console/releases/download/venus-os-v3.86-9fa472a9184b4b9491541a0c05241c8d4cec2aec/remote-console-v386.tar.gz",
+    "url": "https://github.com/Sarah-1331/Gui_v2-Remote-Console/releases/download/venus-os-v3.86-test-current/remote-console-v386.tar.gz",
     "filename": "remote-console-v386.tar.gz",
-    "sha256": "7a0627bacef5d60a5fdbd5aa76e9b3d925ba29cbb468da0c3a212c1f698e7436"
+    "sha256_url": "https://github.com/Sarah-1331/Gui_v2-Remote-Console/releases/download/venus-os-v3.86-test-current/remote-console-v386.tar.gz.sha256"
   },
   "build": {
     "upstream_repository": "https://github.com/victronenergy/gui-v2",
@@ -21,6 +21,6 @@
       "ac",
       "sensors"
     ],
-    "channel": "immutable approved Stable release"
+    "channel": "rolling Test build; updated automatically after each successful Test build"
   }
 }

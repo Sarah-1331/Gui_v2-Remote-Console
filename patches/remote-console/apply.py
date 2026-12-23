@@ -252,8 +252,7 @@ def patch_statusbar(path: Path, mode: str) -> None:
 \t\tVeQuickItem { id: internalTemp; uid: "mqtt/temperature/20/Temperature" }
 \t\tVeQuickItem { id: externalTemp; uid: "mqtt/temperature/21/Temperature" }
 \t\tVeQuickItem { id: fridgeTemp; uid: "mqtt/temperature/22/Temperature" }
-\t\tVeQuickItem { id: hotWaterTemp; uid: "dbus/com.victronenergy.temperature.adc_builtin_temp_0/Temperature" }
-\t\tVeQuickItem { id: waterRemaining; uid: "dbus/com.victronenergy.tank.mopeka_df4fd70d0f62/Remaining" }
+\t\t\t\tVeQuickItem { id: waterRemaining; uid: "mqtt/tank/24/Remaining" }
 \t\tRow { spacing: 4
 \t\t\tImage { width: 20; height: 20; fillMode: Image.PreserveAspectFit; source: Theme.colorScheme === Theme.Light ? "__HOMEB__" : "__HOME__" }
 \t\t\tLabel { text: internalTemp.valid ? internalTemp.value.toFixed(1) + "°C" : "--.-°C"; font.bold: true; font.pixelSize: 18 }
