@@ -245,7 +245,7 @@ def patch_statusbar(path: Path, mode: str) -> None:
 \t\tanchors.verticalCenter: parent.verticalCenter
 \t\tanchors.right: clockLabel.left
 \t\tanchors.rightMargin: 20
-\t\tvisible: true
+\t\tvisible: internalTemp.valid || externalTemp.valid || fridgeTemp.valid
 \t\topacity: !breadcrumbs.visible ? 1 : 0
 \t\tBehavior on opacity { enabled: Global.animationEnabled
 \t\t\tOpacityAnimator { duration: Theme.animation_page_idleOpacity_duration } }
@@ -254,14 +254,17 @@ def patch_statusbar(path: Path, mode: str) -> None:
 \t\tVeQuickItem { id: fridgeTemp; uid: "mqtt/temperature/22/Temperature" }
 \t\t\t\tVeQuickItem { id: waterRemaining; uid: "mqtt/tank/24/Remaining" }
 \t\tRow { spacing: 4
+\t\t\tvisible: internalTemp.valid
 \t\t\tImage { width: 20; height: 20; fillMode: Image.PreserveAspectFit; source: Theme.colorScheme === Theme.Light ? "__HOMEB__" : "__HOME__" }
 \t\t\tLabel { text: internalTemp.valid ? internalTemp.value.toFixed(1) + "°C" : "--.-°C"; font.bold: true; font.pixelSize: 18 }
 \t\t}
 \t\tRow { spacing: 4
+\t\t\tvisible: externalTemp.valid
 \t\t\tImage { width: 20; height: 20; fillMode: Image.PreserveAspectFit; source: Theme.colorScheme === Theme.Light ? "__GLOBEB__" : "__GLOBE__" }
 \t\t\tLabel { text: externalTemp.valid ? externalTemp.value.toFixed(1) + "°C" : "--.-°C"; font.bold: true; font.pixelSize: 18 }
 \t\t}
 \t\tRow { spacing: 4
+\t\t\tvisible: fridgeTemp.valid
 \t\t\tImage { width: 20; height: 20; fillMode: Image.PreserveAspectFit; source: Theme.colorScheme === Theme.Light ? "__SNOWB__" : "__SNOW__" }
 \t\t\tLabel { text: fridgeTemp.valid ? fridgeTemp.value.toFixed(1) + "°C" : "--.-°C"; font.bold: true; font.pixelSize: 18 }
 \t\t}
